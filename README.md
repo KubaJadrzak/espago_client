@@ -36,7 +36,7 @@ request.body.to_json # => the exact JSON that will be sent
 request.call
 ```
 
-`#call` sends the request and returns it, with Espago's reply attached as `request.response`. A request is sent at most once: a second `#call` raises `EspagoClient::Error`, and so does `request.response` before the request is sent. `request.sent?` turns true as soon as `#call` starts. To send again, build a new request.
+`#call` sends the request and returns it, with Espago's reply attached as `request.response`. A request is sent at most once: a second `#call` raises `EspagoClient::Error`, and so does `request.response` before the request is sent. `request.sent?` turns true as soon as `#call` starts, and `request.response?` tells, without raising, whether a response is attached: it stays false when `#call` raised before Espago's reply was read. To send again, build a new request.
 
 Every response is exactly one of `success?`, `failure?` and `uncertain?`:
 

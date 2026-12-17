@@ -45,6 +45,9 @@ module EspagoClient
       #: -> bool
       def sent? = @sent
 
+      #: -> bool
+      def response? = !@response.nil?
+
       # @abstract
       #: -> Symbol
       def http_method = super

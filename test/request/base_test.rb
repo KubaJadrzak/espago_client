@@ -78,6 +78,7 @@ class RequestBaseTest < Minitest::Test
     assert_same request, request.call
     assert_requested :post, "#{BASE_URL}/api/charges", body: '{"amount":"10.00","currency":"PLN"}'
     assert_predicate request, :sent?
+    assert_predicate request, :response?
 
     response = request.response
 
@@ -105,6 +106,7 @@ class RequestBaseTest < Minitest::Test
     request = create_thing
 
     refute_predicate request, :sent?
+    refute_predicate request, :response?
 
     error = assert_raises(EspagoClient::Error) { request.response }
 
@@ -117,6 +119,7 @@ class RequestBaseTest < Minitest::Test
 
     assert_raises(ArgumentError) { request.call }
     assert_predicate request, :sent?
+    refute_predicate request, :response?
 
     error = assert_raises(EspagoClient::Error) { request.response }
 
@@ -137,8 +140,10 @@ class RequestBaseTest < Minitest::Test
   def test_call_returns_uncertain_for_transport_errors
     stub_request(:post, "#{BASE_URL}/api/charges").to_raise(Net::ReadTimeout)
 
-    response = create_thing.call.response
+    request = create_thing.call
+    response = request.response
 
+    assert_predicate request, :response?
     assert_predicate response, :uncertain?
     assert_equal :timeout, response.error
   end
