@@ -1,0 +1,8 @@
+--dir
+.
+--ignore=tmp/
+--ignore=vendor/
+--ignore=test/cassettes/
+--enable-experimental-rbs-comments
+--enable-experimental-requires-ancestor
+--parser=prism

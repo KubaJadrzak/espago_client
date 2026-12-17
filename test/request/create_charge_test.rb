@@ -1,0 +1,67 @@
+# typed: true
+# frozen_string_literal: true
+
+require 'test_helper'
+
+class CreateChargeTest < Minitest::Test
+  include TestSupport
+
+  def test_builds_the_body_from_the_block
+    request = EspagoClient::Request::CreateCharge.new(env: build_env) do |b|
+      b.amount = BigDecimal('49.9')
+      b.currency = 'PLN'
+      b.description = 'pay_1'
+      b.card = 'cc_1'
+      b.cof = 'storing'
+      b.skip_email = false
+    end
+
+    assert_equal '{"amount":"49.90","currency":"PLN","description":"pay_1","card":"cc_1","skip_email":false,"cof":"storing"}', request.body.to_json
+  end
+
+  def test_forwards_a_wallet_payload_unchanged
+    payload = { 'applicationPrimaryAccountNumber' => '4012000000020006', 'eciIndicator' => '05' }
+    request = EspagoClient::Request::CreateCharge.new(env: build_env) do |b|
+      b.channel = 'elavon_apple_pay'
+      b.apple_pay = payload
+    end
+
+    assert_equal({ 'channel' => 'elavon_apple_pay', 'apple_pay' => payload }, JSON.parse(request.body.to_json))
+  end
+
+  def test_posts_to_charges_and_parses_the_charge
+    stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 201, body: fixture('charge_new'))
+
+    request = EspagoClient::Request::CreateCharge.new(env: build_env) { |b| b.amount = 10 }
+    response = request.call
+
+    assert_requested :post, "#{BASE_URL}/api/charges", body: '{"amount":"10.00"}'
+    assert_predicate response, :success?
+
+    charge = response.body #: as !nil
+
+    assert_instance_of EspagoClient::Model::Charge, charge
+    assert_predicate charge, :new?
+  end
+
+  def test_returns_espagos_errors_when_it_rejects_the_request
+    raw_body = '{"errors":[{"code":"card:blank","message":"Card is blank","param":"card","type":"invalid_request_error"}]}'
+    stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 422, body: raw_body)
+
+    request = EspagoClient::Request::CreateCharge.new(env: build_env) { |b| b.amount = 10 }
+    response = request.call
+
+    assert_predicate response, :failure?
+    assert_equal ['card:blank'], response.errors.map(&:code)
+  end
+
+  def test_a_charge_espago_sent_that_cannot_be_parsed_is_uncertain
+    stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 201, body: '{"id":"pay_1","amount":"ten"}')
+
+    request = EspagoClient::Request::CreateCharge.new(env: build_env) { |b| b.amount = 10 }
+    response = request.call
+
+    assert_predicate response, :uncertain?
+    assert_equal :parse_error, response.error
+  end
+end

@@ -1,0 +1,93 @@
+# typed: strict
+# frozen_string_literal: true
+
+module EspagoClient
+  module Model
+    # The charge object that Espago returns from every charge operation and posts in back requests.
+    class Charge < Shale::Mapper
+      include Shale::Builder
+
+      STATES = %w[
+        executed
+        new
+        preauthorized
+        authorized
+        tds2_challenge
+        tds_redirected
+        dcc_decision
+        blik_decision
+        blik_redirected
+        transfer_redirected
+        rejected
+        failed
+        resigned
+        reversed
+        refunded
+      ].freeze #: Array[String]
+
+      PENDING_STATES = %w[
+        new
+        preauthorized
+        authorized
+        tds2_challenge
+        tds_redirected
+        dcc_decision
+        blik_decision
+        blik_redirected
+        transfer_redirected
+      ].freeze #: Array[String]
+
+      DECLINED_STATES = %w[rejected failed resigned].freeze #: Array[String]
+
+      STATES.each do |name|
+        define_method(:"#{name}?") do
+          #: self as Charge
+          state == name
+        end
+      end
+
+      attribute :id, Shale::Type::String
+      attribute :description, Shale::Type::String
+      attribute :channel, Shale::Type::String
+      attribute :amount, Type::Amount
+      attribute :refunded_amount, Type::Amount, doc: 'Sum of all refunds so far.'
+      attribute :currency, Shale::Type::String
+      attribute :state, Shale::Type::String, doc: 'One of STATES, or a state Espago added after this gem was released.'
+      attribute :client, Shale::Type::String
+      attribute :created_at, Type::EpochTime
+      attribute :card, Card
+      attribute :apple_pay_application, ApplePayApplication
+      attribute :issuer_response_code, Shale::Type::String
+      attribute :reject_reason, Shale::Type::String
+      attribute :behaviour, Shale::Type::String
+      attribute :tds_status_reason, Shale::Type::String
+      attribute :liability_shift, Shale::Type::Boolean
+      attribute :transaction_id, Shale::Type::String, doc: 'After a refund, the id of the refund transaction.'
+      attribute :redirect_url, Shale::Type::String
+      attribute :tds_redirect_form, Type::Json
+      attribute :payment_token, Shale::Type::String, doc: 'Returned by InitCharge for iFrame 3.0.'
+      attribute :reversable, Shale::Type::Boolean, doc: 'True until the charge is settled.'
+      attribute :completed, Shale::Type::Boolean
+      attribute :tokenization_used, Shale::Type::Boolean
+      attribute :trace_id, Shale::Type::String
+      attribute :reference_number, Shale::Type::String
+      attribute :external_id, Shale::Type::String
+      attribute :multicurrency_indicator, Shale::Type::String
+      attribute :dcc_decision_information, DccDecisionInformation
+
+      class << self
+        # Parses a charge from Espago's raw JSON. Raises ParseError when it can't.
+        #: (String raw_body) -> Charge
+        def parse(raw_body) = from_hash(Json.parse_object(raw_body))
+      end
+
+      # Espago hasn't finished with the charge yet.
+      #: -> bool
+      def pending? = PENDING_STATES.include?(state)
+
+      # The charge ended without taking the money.
+      #: -> bool
+      def declined? = DECLINED_STATES.include?(state)
+    end
+  end
+end
