@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-17
+
 - `Request::Base#response?` tells whether a response is attached, without raising. It is false before `#call`, and also after a `#call` that raised before the response was read, when `#sent?` is already true.
 
 ## [0.4.0] - 2026-12-17
