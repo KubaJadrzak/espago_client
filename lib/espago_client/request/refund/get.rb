@@ -1,0 +1,29 @@
+# typed: strict
+# frozen_string_literal: true
+
+module EspagoClient
+  module Request
+    module Refund
+      # GET /api/charges/:charge_id/refunds/:refund_id
+      class Get < GetBase
+        RequestBody = type_member { { fixed: NilClass } }
+        ResponseBody = type_member { { fixed: Model::Refund } }
+
+        #: (env: Env, charge_id: String, refund_id: String) -> void
+        def initialize(env:, charge_id:, refund_id:)
+          @charge_id = path_segment(:charge_id, charge_id) #: String
+          @refund_id = path_segment(:refund_id, refund_id) #: String
+          super(env:)
+        end
+
+        # @override
+        #: -> String
+        def path = "api/charges/#{@charge_id}/refunds/#{@refund_id}"
+
+        # @override
+        #: (String raw_body) -> Model::Refund
+        def parse_body(raw_body) = Model::Refund.parse(raw_body)
+      end
+    end
+  end
+end

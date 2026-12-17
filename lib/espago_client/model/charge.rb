@@ -6,6 +6,7 @@ module EspagoClient
     # The charge object that Espago returns from every charge operation and posts in back requests.
     class Charge < Shale::Mapper
       include Shale::Builder
+      extend Parsing
 
       STATES = %w[
         executed
@@ -21,8 +22,11 @@ module EspagoClient
         rejected
         failed
         resigned
+        discarded
         reversed
         refunded
+        refund_executed
+        refund_rejected
       ].freeze #: Array[String]
 
       PENDING_STATES = %w[
@@ -37,7 +41,7 @@ module EspagoClient
         transfer_redirected
       ].freeze #: Array[String]
 
-      DECLINED_STATES = %w[rejected failed resigned].freeze #: Array[String]
+      DECLINED_STATES = %w[rejected failed resigned discarded].freeze #: Array[String]
 
       STATES.each do |name|
         define_method(:"#{name}?") do
@@ -65,7 +69,7 @@ module EspagoClient
       attribute :transaction_id, Shale::Type::String, doc: 'After a refund, the id of the refund transaction.'
       attribute :redirect_url, Shale::Type::String
       attribute :tds_redirect_form, Type::Json
-      attribute :payment_token, Shale::Type::String, doc: 'Returned by InitCharge for iFrame 3.0.'
+      attribute :payment_token, Shale::Type::String, doc: 'Returned by Request::Charge::Init for iFrame 3.0.'
       attribute :reversable, Shale::Type::Boolean, doc: 'True until the charge is settled.'
       attribute :completed, Shale::Type::Boolean
       attribute :tokenization_used, Shale::Type::Boolean
@@ -74,12 +78,8 @@ module EspagoClient
       attribute :external_id, Shale::Type::String
       attribute :multicurrency_indicator, Shale::Type::String
       attribute :dcc_decision_information, DccDecisionInformation
-
-      class << self
-        # Parses a charge from Espago's raw JSON. Raises ParseError when it can't.
-        #: (String raw_body) -> Charge
-        def parse(raw_body) = from_hash(Json.parse_object(raw_body))
-      end
+      attribute :eisop_token, EisopToken
+      attribute :last_refund, Refund, doc: 'The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.'
 
       # Espago hasn't finished with the charge yet.
       #: -> bool

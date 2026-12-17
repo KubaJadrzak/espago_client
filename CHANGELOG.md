@@ -1,5 +1,30 @@
 ## [Unreleased]
 
+- **Breaking:** requests are grouped by resource under `Request::Charge`, `Request::Refund`, `Request::Client` and `Request::Token`. Rename `CreateCharge` to `Charge::Create`, `InitCharge` to `Charge::Init`, `RegisterSecureWebPage` to `Charge::RegisterSecureWebPage`, `GetCharge` to `Charge::Get`, `RefundCharge` to `Charge::Refund`, `ReverseCharge` to `Charge::Reverse` and `DeleteClient` to `Client::Delete`. `GetDccRates`, `TestConnection` and the base classes stay directly under `Request`.
+
+### Charges
+
+- `Request::GetBase`, `Request::PostBase`, `Request::PutBase` and `Request::DeleteBase` sit between `Request::Base` and the request classes and set the HTTP method. `GetBase` and `DeleteBase` send no body.
+- New requests: `Charge::Complete`, `Charge::Discard`, `Charge::GetByExternalId`, `Charge::List` (with `page:`, `per:` and `client:`), `Charge::DecideDcc`, `GetDccRates` and `TestConnection`.
+- `Request::Base#query` gives the URL parameters, sent by `Connection#call` through its new `query:` keyword.
+- `Model::Charge` has the `discarded` state, and `declined?` is true for it.
+- `Model::Card` has `authorized_cvv_cvc`, `issuer_response_code`, `card_type`, `country`, `currency`, `bank` and `description`.
+- `Response#errors` also reads a bare list of errors, messages keyed by parameter, and a single `error` message, which it used to return as `[]` or as one empty error.
+- **Breaking:** `Model::ErrorList` is removed; `Response#errors` gives the errors directly.
+- Every top-level response model has `.parse(raw_body)`, as `Model::Charge` had.
+
+### Refunds
+
+- New requests: `Refund::Get`, `Refund::GetByExternalId`, `Refund::List` (with `page:` and `per:`), and `Refund::Create` for a refund with no charge behind it.
+- `Charge::Refund` takes an `external_id`.
+- `Model::Charge` has `last_refund` and `eisop_token`, and the `refund_executed` and `refund_rejected` states of a `Refund::Create`.
+
+### Clients and raw card data
+
+- New requests: `Client::Create`, `Client::Update`, `Client::Get`, `Client::List` (with `page:` and `per:`), `Client::Authorize`, `Client::CheckCard`, `Client::CreateCardPage` and `Token::CheckCard`.
+- The `card` of `Charge::Create`, `Charge::Init`, `Charge::RegisterSecureWebPage`, `Refund::Create`, `Client::Create` and `Client::Update` takes raw card data as a `Model::CardData`, for PCI DSS certified merchants, as well as a token id. `CardData#inspect` masks the number and leaves out the CVV. Its type is now `String | Model::CardData`, so Sorbet code that reads `body.card` as a String needs a cast.
+- `EspagoClient::Sandbox::CardToken` creates a sandbox card token for a test card with the merchant's public key, accepted or rejected by `scenario:`.
+
 ## [0.5.0] - 2026-12-17
 
 - `Request::Base#response?` tells whether a response is attached, without raising. It is false before `#call`, and also after a `#call` that raised before the response was read, when `#sent?` is already true.

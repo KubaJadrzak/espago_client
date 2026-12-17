@@ -21,6 +21,9 @@ class EspagoClient::Model::Charge
   def dcc_decision?; end
 
   sig { returns(T::Boolean) }
+  def discarded?; end
+
+  sig { returns(T::Boolean) }
   def executed?; end
 
   sig { returns(T::Boolean) }
@@ -31,6 +34,12 @@ class EspagoClient::Model::Charge
 
   sig { returns(T::Boolean) }
   def preauthorized?; end
+
+  sig { returns(T::Boolean) }
+  def refund_executed?; end
+
+  sig { returns(T::Boolean) }
+  def refund_rejected?; end
 
   sig { returns(T::Boolean) }
   def refunded?; end
@@ -143,6 +152,21 @@ class EspagoClient::Model::Charge
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def description=(value); end
 
+    sig { params(block: NilClass).returns(T.nilable(EspagoClient::Model::EisopToken)) }
+    sig do
+      params(
+        block: T.proc.params(arg0: EspagoClient::Model::EisopToken).void
+      ).returns(EspagoClient::Model::EisopToken)
+    end
+    def eisop_token(&block); end
+
+    sig do
+      params(
+        value: T.nilable(EspagoClient::Model::EisopToken)
+      ).returns(T.nilable(EspagoClient::Model::EisopToken))
+    end
+    def eisop_token=(value); end
+
     sig { returns(T.nilable(String)) }
     def external_id; end
 
@@ -160,6 +184,15 @@ class EspagoClient::Model::Charge
 
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def issuer_response_code=(value); end
+
+    # The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.
+    sig { params(block: NilClass).returns(T.nilable(EspagoClient::Model::Refund)) }
+    sig { params(block: T.proc.params(arg0: EspagoClient::Model::Refund).void).returns(EspagoClient::Model::Refund) }
+    def last_refund(&block); end
+
+    # The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.
+    sig { params(value: T.nilable(EspagoClient::Model::Refund)).returns(T.nilable(EspagoClient::Model::Refund)) }
+    def last_refund=(value); end
 
     sig { returns(T.nilable(T::Boolean)) }
     def liability_shift; end
@@ -187,17 +220,30 @@ class EspagoClient::Model::Charge
     end
     def memo_dcc_decision_information(&block); end
 
+    # Version of `eisop_token` that memoizes the previous object if it was already present.
+    sig do
+      params(
+        block: T.proc.params(arg0: EspagoClient::Model::EisopToken).void
+      ).returns(EspagoClient::Model::EisopToken)
+    end
+    def memo_eisop_token(&block); end
+
+    # Version of `last_refund` that memoizes the previous object if it was already present.
+    # The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.
+    sig { params(block: T.proc.params(arg0: EspagoClient::Model::Refund).void).returns(EspagoClient::Model::Refund) }
+    def memo_last_refund(&block); end
+
     sig { returns(T.nilable(String)) }
     def multicurrency_indicator; end
 
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def multicurrency_indicator=(value); end
 
-    # Returned by InitCharge for iFrame 3.0.
+    # Returned by Request::Charge::Init for iFrame 3.0.
     sig { returns(T.nilable(String)) }
     def payment_token; end
 
-    # Returned by InitCharge for iFrame 3.0.
+    # Returned by Request::Charge::Init for iFrame 3.0.
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def payment_token=(value); end
 

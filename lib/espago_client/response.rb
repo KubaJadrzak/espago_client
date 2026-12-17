@@ -72,9 +72,36 @@ module EspagoClient
 
     #: -> void
     def read_errors
-      @errors = Model::ErrorList.from_hash(Json.parse_object(@raw_body.to_s)).errors || []
-    rescue ParseError
+      @errors = errors_from(JSON.parse(@raw_body.to_s))
+    rescue JSON::ParserError
       @errors = []
     end
+
+    #: (untyped json) -> Array[Model::Error]
+    def errors_from(json)
+      case json
+      when Array then error_list(json)
+      when Hash
+        case (errors = json['errors'])
+        when Array then error_list(errors)
+        when Hash then field_errors(errors)
+        else message_error(json['error'])
+        end
+      else []
+      end
+    end
+
+    #: (Array[untyped] list) -> Array[Model::Error]
+    def error_list(list) = list.grep(Hash).map { |error| Model::Error.from_hash(error) }
+
+    #: (Hash[untyped, untyped] errors) -> Array[Model::Error]
+    def field_errors(errors)
+      errors.flat_map do |param, messages|
+        Array(messages).map { |message| Model::Error.new(param: param.to_s, message: message.to_s) }
+      end
+    end
+
+    #: (untyped message) -> Array[Model::Error]
+    def message_error(message) = message.is_a?(String) ? [Model::Error.new(message:)] : []
   end
 end

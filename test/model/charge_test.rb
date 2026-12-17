@@ -79,7 +79,7 @@ class ChargeTest < Minitest::Test
 
   def test_group_predicates
     pending = %w[new preauthorized authorized tds2_challenge tds_redirected dcc_decision blik_decision blik_redirected transfer_redirected]
-    declined = %w[rejected failed resigned]
+    declined = %w[rejected failed resigned discarded]
 
     assert_equal(pending, Charge::STATES.select { |state| charge_in(state).pending? })
     assert_equal(declined, Charge::STATES.select { |state| charge_in(state).declined? })
@@ -95,9 +95,9 @@ class ChargeTest < Minitest::Test
   end
 
   def test_unknown_state_still_parses_and_every_predicate_is_false
-    charge = Charge.parse('{"id":"pay_1","state":"discarded"}')
+    charge = Charge.parse('{"id":"pay_1","state":"tds_prtcpt"}')
 
-    assert_equal 'discarded', charge.state
+    assert_equal 'tds_prtcpt', charge.state
     assert(Charge::STATES.none? { |state| charge.public_send(:"#{state}?") })
     refute_predicate charge, :pending?
     refute_predicate charge, :declined?

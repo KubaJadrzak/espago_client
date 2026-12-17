@@ -45,6 +45,14 @@ class ConnectionTest < Minitest::Test
     assert_nil result.error
   end
 
+  def test_sends_the_query_as_url_parameters
+    stub_request(:get, "#{BASE_URL}/api/charges").with(query: { page: '2', client: 'cli_1' }).to_return(status: 200, body: '{}')
+
+    result = @env.connection.call(http_method: :get, path: 'api/charges', query: { page: 2, client: 'cli_1' })
+
+    assert_equal 200, result.status
+  end
+
   def test_returns_error_statuses_without_raising
     stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 422, body: '{"errors":[]}')
     stub_request(:get, "#{BASE_URL}/api/charges/pay_1").to_return(status: 503, body: 'Service Unavailable')

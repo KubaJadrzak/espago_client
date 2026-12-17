@@ -1,0 +1,40 @@
+# typed: strict
+# frozen_string_literal: true
+
+module EspagoClient
+  module Request
+    module Client
+      # POST /api/clients/card_page
+      class CreateCardPage < PostBase
+        class Body < Shale::Mapper
+          include Shale::Builder
+
+          attribute :client, Type::ClientReference, doc: 'Id of the client to store the card on, or details of a new client.'
+          attribute :email, Shale::Type::String, doc: 'Where Espago emails the page link.'
+          attribute :skip_email, Shale::Type::Boolean
+          attribute :store, Shale::Type::String, doc: 'all (default) stores any card, recurring only a card fit for recurring payments.'
+          attribute :check, Shale::Type::String, doc: 'nothing, or recurring to test the card for recurring payments. Defaults to recurring with automatic client authorization.'
+          attribute :title, Shale::Type::String
+          attribute :positive_url, Shale::Type::String
+          attribute :negative_url, Shale::Type::String
+        end
+
+        RequestBody = type_member { { fixed: Body } }
+        ResponseBody = type_member { { fixed: Model::ClientCardPage } }
+
+        #: (env: Env) { (Body) -> void } -> void
+        def initialize(env:, &)
+          super(env:, body: Body.build(&))
+        end
+
+        # @override
+        #: -> String
+        def path = 'api/clients/card_page'
+
+        # @override
+        #: (String raw_body) -> Model::ClientCardPage
+        def parse_body(raw_body) = Model::ClientCardPage.parse(raw_body)
+      end
+    end
+  end
+end

@@ -11,9 +11,9 @@ module EspagoClient
       @faraday = build_faraday(env) #: Faraday::Connection
     end
 
-    #: (http_method: Symbol, path: String, ?body: String?) -> Result
-    def call(http_method:, path:, body: nil)
-      response = @faraday.run_request(http_method, path, body, nil)
+    #: (http_method: Symbol, path: String, ?body: String?, ?query: Hash[Symbol, String | Integer]) -> Result
+    def call(http_method:, path:, body: nil, query: {})
+      response = @faraday.run_request(http_method, path, body, nil) { |request| request.params.update(query) }
       Result.new(status: response.status, body: response.body, error: nil)
     rescue Faraday::TimeoutError
       Result.new(status: nil, body: nil, error: :timeout)

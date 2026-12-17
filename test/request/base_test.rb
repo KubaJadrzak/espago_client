@@ -13,7 +13,7 @@ class RequestBaseTest < Minitest::Test
     attribute :state, Shale::Type::String
   end
 
-  class CreateThing < EspagoClient::Request::Base
+  class CreateThing < EspagoClient::Request::PostBase
     class Body < Shale::Mapper
       include Shale::Builder
 
@@ -29,23 +29,41 @@ class RequestBaseTest < Minitest::Test
       super(env:, body: Body.build(&))
     end
 
-    def http_method = :post
-
     def path = 'api/charges'
 
     def parse_body(raw_body) = Charge.from_hash(EspagoClient::Json.parse_object(raw_body))
   end
 
-  class DeleteThing < EspagoClient::Request::Base
+  class GetThing < EspagoClient::Request::GetBase
+    RequestBody = type_member { { fixed: NilClass } }
+    ResponseBody = type_member { { fixed: Charge } }
+
+    def path = 'api/charges/pay_1'
+
+    def parse_body(raw_body) = Charge.from_hash(EspagoClient::Json.parse_object(raw_body))
+  end
+
+  class UpdateThing < EspagoClient::Request::PutBase
+    RequestBody = type_member { { fixed: CreateThing::Body } }
+    ResponseBody = type_member { { fixed: NilClass } }
+
+    def initialize(env:, &)
+      super(env:, body: CreateThing::Body.build(&))
+    end
+
+    def path = 'api/things/thg_1'
+
+    def parse_body(_raw_body) = nil
+  end
+
+  class DeleteThing < EspagoClient::Request::DeleteBase
     RequestBody = type_member { { fixed: NilClass } }
     ResponseBody = type_member { { fixed: NilClass } }
 
     def initialize(env:, client_id:)
       @client_id = client_id
-      super(env:, body: nil)
+      super(env:)
     end
-
-    def http_method = :delete
 
     def path = "api/clients/#{@client_id}"
 
@@ -146,6 +164,27 @@ class RequestBaseTest < Minitest::Test
     assert_predicate request, :response?
     assert_predicate response, :uncertain?
     assert_equal :timeout, response.error
+  end
+
+  def test_get_request_sends_no_body
+    stub_request(:get, "#{BASE_URL}/api/charges/pay_1").to_return(status: 200, body: '{"id":"pay_1","state":"executed"}')
+
+    request = GetThing.new(env: @env)
+    response = request.call.response
+
+    assert_nil request.body
+    assert_requested(:get, "#{BASE_URL}/api/charges/pay_1") { |sent| sent.body.nil? || sent.body.empty? }
+    assert_equal({ 'id' => 'pay_1', 'state' => 'executed' }, response.body&.to_hash)
+  end
+
+  def test_put_request_sends_its_body
+    stub_request(:put, "#{BASE_URL}/api/things/thg_1").to_return(status: 200, body: '{}')
+
+    request = UpdateThing.new(env: @env) { |b| b.description = 'Plan update' }
+    response = request.call.response
+
+    assert_requested :put, "#{BASE_URL}/api/things/thg_1", body: '{"description":"Plan update"}'
+    assert_predicate response, :success?
   end
 
   def test_bodyless_request_uses_path_params_and_sends_no_body

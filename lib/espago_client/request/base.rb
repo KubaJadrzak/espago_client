@@ -29,7 +29,7 @@ module EspagoClient
         raise Error, 'the request was already sent' if @sent
 
         @sent = true
-        result = @env.connection.call(http_method:, path:, body: @body&.to_json)
+        result = @env.connection.call(http_method:, path:, body: @body&.to_json, query:)
         @response = Response.new(result, ->(raw_body) { parse_body(raw_body) })
         self
       end
@@ -59,6 +59,9 @@ module EspagoClient
       # @abstract
       #: (String raw_body) -> ResponseBody
       def parse_body(raw_body) = super
+
+      #: -> Hash[Symbol, String | Integer]
+      def query = {}
 
       private
 

@@ -61,6 +61,28 @@ class ResponseTest < Minitest::Test
     assert_equal ['currency:invalid_currency', 'Currency is not valid', 'currency', 'invalid_request_error'], [error.code, error.message, error.param, error.type]
   end
 
+  def test_4xx_reads_an_error_list_sent_as_a_bare_array
+    response = build(status: 422, body: '[{"code":"charge:not_possible_decision","param":"charge"}]')
+
+    assert_outcome response, [:failure]
+    assert_equal([%w[charge:not_possible_decision charge]], response.errors.map { |error| [error.code, error.param] })
+  end
+
+  def test_4xx_reads_errors_keyed_by_field
+    response = build(status: 422, body: '{"errors":{"charge":["is not completable"],"amount":["is too big","is odd"]}}')
+
+    assert_outcome response, [:failure]
+    assert_equal([['charge', 'is not completable'], ['amount', 'is too big'], ['amount', 'is odd']], response.errors.map { |error| [error.param, error.message] })
+    assert(response.errors.all? { |error| error.code.nil? })
+  end
+
+  def test_4xx_reads_a_single_error_message
+    response = build(status: 401, body: '{"error":"Invalid authentication credentials."}')
+
+    assert_outcome response, [:failure]
+    assert_equal([[nil, 'Invalid authentication credentials.']], response.errors.map { |error| [error.param, error.message] })
+  end
+
   def test_4xx_without_error_list_is_failure_with_no_errors
     ["Check your 'Accept' header.", '{"url":["is invalid"]}', ''].each do |raw_body|
       response = build(status: 401, body: raw_body)
