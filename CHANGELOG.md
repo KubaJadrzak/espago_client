@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-17
+
 - `EspagoClient::Env` holds the base URL, credentials and timeouts, and reuses one Faraday connection for every request.
 - `EspagoClient::Request::Base` builds a request body with shale-builder, sends it with `#call` and returns a typed `EspagoClient::Response`.
 - `EspagoClient::Response` classifies every reply as exactly one of `success?`, `failure?` or `uncertain?`, and keeps the raw body.
