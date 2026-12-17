@@ -15,8 +15,8 @@ module EspagoClient
         attribute :card, Shale::Type::String, doc: 'Card token (cc_...) for a one-time payment.'
         attribute :client, Shale::Type::String, doc: 'Client id (cli_...) to charge a stored card.'
         attribute :cvv, Shale::Type::String, doc: 'CVV token (cv_...) for a stored card.'
-        attribute :google_pay, Type::Json, doc: 'Google Pay payload, forwarded as received.'
-        attribute :apple_pay, Type::Json, doc: 'Apple Pay payload, forwarded as received.'
+        attribute :google_pay, Type::WalletPayload, doc: 'Google Pay token, Base64-encoded, or its decrypted payload.'
+        attribute :apple_pay, Type::WalletPayload, doc: 'Apple Pay token, Base64-encoded, or its decrypted payload.'
         attribute :positive_url, Shale::Type::String
         attribute :negative_url, Shale::Type::String
         attribute :email, Shale::Type::String, doc: "Customer's email, needed for 3-D Secure."

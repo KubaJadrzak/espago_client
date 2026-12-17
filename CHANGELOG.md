@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- `CreateCharge` and `InitCharge` take `google_pay` and `apple_pay` as the wallet's encrypted token, Base64-encoded into a String, as well as the decrypted payload as a Hash, which only a PCI DSS certified merchant may hold.
+
 ## [0.1.0] - 2026-12-17
 
 - `EspagoClient::Env` holds the base URL, credentials and timeouts, and reuses one Faraday connection for every request.

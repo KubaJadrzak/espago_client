@@ -19,7 +19,17 @@ class CreateChargeTest < Minitest::Test
     assert_equal '{"amount":"49.90","currency":"PLN","description":"pay_1","card":"cc_1","skip_email":false,"cof":"storing"}', request.body.to_json
   end
 
-  def test_forwards_a_wallet_payload_unchanged
+  def test_forwards_an_encoded_wallet_token_unchanged
+    token = 'eyJkYXRhIjoiM25uTHowdDdQ'
+    request = EspagoClient::Request::CreateCharge.new(env: build_env) do |b|
+      b.channel = 'elavon_google_pay'
+      b.google_pay = token
+    end
+
+    assert_equal '{"channel":"elavon_google_pay","google_pay":"eyJkYXRhIjoiM25uTHowdDdQ"}', request.body.to_json
+  end
+
+  def test_forwards_a_decrypted_wallet_payload_unchanged
     payload = { 'applicationPrimaryAccountNumber' => '4012000000020006', 'eciIndicator' => '05' }
     request = EspagoClient::Request::CreateCharge.new(env: build_env) do |b|
       b.channel = 'elavon_apple_pay'

@@ -3,7 +3,7 @@
 
 module EspagoClient
   module Type
-    # A JSON object passed through unchanged, such as a Google Pay or Apple Pay payload.
+    # A JSON object passed through unchanged, such as the 3-D Secure redirect form.
     class Json < Shale::Type::Value
       class << self
         #: -> T::Types::Base
