@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- `EspagoClient::Sandbox::ApplePayToken` and `EspagoClient::Sandbox::GooglePayToken` get encrypted wallet tokens for a test card from Espago's sandbox payload generator. A required `scenario:` names one of the generator's presets, such as `:elavon_success`, `:elavon_rejected` or `:elavon_pan_only`, for Elavon, Elavon EISOP and Six. `to_s` gives the token Base64-encoded, ready for `CreateCharge`. The tokens work only in Espago's sandbox.
+
 ## [0.2.0] - 2026-12-17
 
 - `CreateCharge` and `InitCharge` take `google_pay` and `apple_pay` as the wallet's encrypted token, Base64-encoded into a String, as well as the decrypted payload as a Hash, which only a PCI DSS certified merchant may hold.

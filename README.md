@@ -88,6 +88,36 @@ back_request.raw_body
 
 A body that isn't a charge raises `EspagoClient::ParseError`. Checking the back request's Basic auth credentials is up to the app.
 
+### Sandbox wallet tokens
+
+Real Google Pay and Apple Pay tokens come from the customer's device, and getting them needs merchant registration with Google or Apple. To test wallet charges without that, `EspagoClient::Sandbox` asks Espago's payload generator (`start.espago.com/en/token_generator/apple_pay` and `/google_pay`) to encrypt a test card into a wallet token. `scenario:` names one of the generator's presets, and decides how Espago will answer the charge:
+
+```ruby
+apple_pay = EspagoClient::Sandbox::ApplePayToken.new(amount: BigDecimal('49.99'), scenario: :elavon_success)
+google_pay = EspagoClient::Sandbox::GooglePayToken.new(env:, scenario: :elavon_pan_only) # issued for env.app_id
+
+EspagoClient::Request::CreateCharge.new(env:) do |b|
+  b.amount = BigDecimal('49.99')
+  b.currency = 'PLN'
+  b.channel = 'elavon_apple_pay'
+  b.apple_pay = apple_pay.to_s # the token, Base64-encoded
+end
+```
+
+**These tokens work only in Espago's sandbox.** The production gateway rejects them, so never use them outside tests and demos.
+
+| Scenario | Wallet | Charge outcome |
+| --- | --- | --- |
+| `:elavon_success` | Apple Pay | `executed` |
+| `:elavon_rejected` | Apple Pay | `rejected` |
+| `:elavon_cryptogram_success` | Google Pay | `executed` |
+| `:elavon_cryptogram_rejected` | Google Pay | `rejected` |
+| `:elavon_pan_only` | Google Pay | `new` with a `redirect_url`: Espago starts 3-D Secure, as for a card |
+
+The same presets exist for accounts on Elavon EISOP and Six, with the `elavon_eisop_` and `six_` prefixes: `:six_rejected` or `:elavon_eisop_pan_only`, for example. `ApplePayToken::SCENARIOS` and `GooglePayToken::SCENARIOS` list them all, and any other symbol raises `ArgumentError`.
+
+`new` calls the generator, and raises `EspagoClient::Sandbox::WalletTokenError` when it cannot be reached or answers without a token.
+
 ## Development
 
 ```bash
