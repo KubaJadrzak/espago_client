@@ -11,7 +11,7 @@ class ReverseChargeTest < Minitest::Test
     stub_request(:delete, url).to_return(status: 200, body: fixture('charge_reversed'))
 
     request = EspagoClient::Request::ReverseCharge.new(env: build_env, charge_id: 'pay_9d0MB60taOJrWmqn')
-    response = request.call
+    response = request.call.response
 
     assert_nil request.body
     assert_requested :delete, url

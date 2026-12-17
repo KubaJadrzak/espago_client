@@ -24,7 +24,7 @@ class InitChargeTest < Minitest::Test
     stub_request(:post, "#{BASE_URL}/api/charges/init").to_return(status: 201, body: fixture('charge_init'))
 
     request = EspagoClient::Request::InitCharge.new(env: build_env) { |b| b.amount = 10 }
-    response = request.call
+    response = request.call.response
 
     assert_requested :post, "#{BASE_URL}/api/charges/init", body: '{"amount":"10.00"}'
     assert_predicate response, :success?

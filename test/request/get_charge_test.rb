@@ -10,7 +10,7 @@ class GetChargeTest < Minitest::Test
     stub_request(:get, "#{BASE_URL}/api/charges/pay_a29zMWhroJ8j9BZv").to_return(status: 200, body: fixture('charge_executed_apple_pay'))
 
     request = EspagoClient::Request::GetCharge.new(env: build_env, charge_id: 'pay_a29zMWhroJ8j9BZv')
-    response = request.call
+    response = request.call.response
 
     assert_nil request.body
     assert_predicate response, :success?

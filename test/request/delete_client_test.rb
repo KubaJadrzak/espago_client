@@ -11,7 +11,7 @@ class DeleteClientTest < Minitest::Test
     stub_request(:delete, url).to_return(status: 204, body: '')
 
     request = EspagoClient::Request::DeleteClient.new(env: build_env, client_id: 'cli_9d050JomHmRWQFi2')
-    response = request.call
+    response = request.call.response
 
     assert_nil request.body
     assert_requested :delete, url
@@ -22,7 +22,7 @@ class DeleteClientTest < Minitest::Test
   def test_missing_client_is_a_failure
     stub_request(:delete, "#{BASE_URL}/api/clients/cli_gone").to_return(status: 404, body: '')
 
-    response = EspagoClient::Request::DeleteClient.new(env: build_env, client_id: 'cli_gone').call
+    response = EspagoClient::Request::DeleteClient.new(env: build_env, client_id: 'cli_gone').call.response
 
     assert_predicate response, :failure?
     assert_empty response.errors

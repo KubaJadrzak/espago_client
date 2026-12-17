@@ -33,12 +33,16 @@ request = EspagoClient::Request::CreateCharge.new(env:) do |b|
 end
 
 request.body.to_json # => the exact JSON that will be sent
-response = request.call
+request.call
 ```
+
+`#call` sends the request and returns it, with Espago's reply attached as `request.response`. A request is sent at most once: a second `#call` raises `EspagoClient::Error`, and so does `request.response` before the request is sent. `request.sent?` turns true as soon as `#call` starts. To send again, build a new request.
 
 Every response is exactly one of `success?`, `failure?` and `uncertain?`:
 
 ```ruby
+response = request.response
+
 if response.success?
   charge = response.body # an EspagoClient::Model::Charge
   charge.executed?

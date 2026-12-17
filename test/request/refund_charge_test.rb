@@ -12,7 +12,7 @@ class RefundChargeTest < Minitest::Test
     stub_request(:post, URL).to_return(status: 201, body: fixture('charge_refunded'))
 
     request = EspagoClient::Request::RefundCharge.new(env: build_env, charge_id: 'pay_9d0qcbd9wGrf4WtM')
-    response = request.call
+    response = request.call.response
 
     assert_nil request.body
     assert_requested(:post, URL) { |sent| sent.body.nil? || sent.body.empty? }

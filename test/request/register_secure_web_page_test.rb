@@ -23,7 +23,7 @@ class RegisterSecureWebPageTest < Minitest::Test
     stub_request(:post, "#{BASE_URL}/api/secure_web_page_register").to_return(status: 201, body: fixture('charge_secure_web_page'))
 
     request = EspagoClient::Request::RegisterSecureWebPage.new(env: build_env) { |b| b.kind = 'sale' }
-    response = request.call
+    response = request.call.response
 
     assert_requested :post, "#{BASE_URL}/api/secure_web_page_register", body: '{"kind":"sale"}'
 

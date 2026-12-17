@@ -20,13 +20,30 @@ module EspagoClient
       def initialize(env:, body:)
         @env = env
         @body = body
+        @sent = false #: bool
+        @response = nil #: Response[ResponseBody]?
+      end
+
+      #: -> self
+      def call
+        raise Error, 'the request was already sent' if @sent
+
+        @sent = true
+        result = @env.connection.call(http_method:, path:, body: @body&.to_json)
+        @response = Response.new(result, ->(raw_body) { parse_body(raw_body) })
+        self
       end
 
       #: -> Response[ResponseBody]
-      def call
-        result = @env.connection.call(http_method:, path:, body: @body&.to_json)
-        Response.new(result, ->(raw_body) { parse_body(raw_body) })
+      def response
+        response = @response
+        return response if response
+
+        raise Error, @sent ? 'the request was sent but got no response' : 'the request has not been sent'
       end
+
+      #: -> bool
+      def sent? = @sent
 
       # @abstract
       #: -> Symbol

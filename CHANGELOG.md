@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+- **Breaking:** `Request::Base#call` returns the request instead of the response, and attaches the response as `request.response`. Replace `request.call` with `request.call.response` where the response is used.
+- A request is sent at most once: a second `#call` raises `EspagoClient::Error`, and so does `#response` before `#call`. `#sent?` is true from the moment `#call` starts.
+
 ## [0.3.0] - 2026-12-17
 
 - `EspagoClient::Sandbox::ApplePayToken` and `EspagoClient::Sandbox::GooglePayToken` get encrypted wallet tokens for a test card from Espago's sandbox payload generator. A required `scenario:` names one of the generator's presets, such as `:elavon_success`, `:elavon_rejected` or `:elavon_pan_only`, for Elavon, Elavon EISOP and Six. `to_s` gives the token Base64-encoded, ready for `CreateCharge`. The tokens work only in Espago's sandbox.

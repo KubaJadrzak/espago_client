@@ -71,12 +71,16 @@ class RequestBaseTest < Minitest::Test
     assert_not_requested :any, /espago/
   end
 
-  def test_call_sends_the_request_and_parses_the_response
+  def test_call_sends_the_request_and_attaches_the_parsed_response
     stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 201, body: '{"id":"pay_1","state":"new"}')
+    request = create_thing
 
-    response = create_thing.call
-
+    assert_same request, request.call
     assert_requested :post, "#{BASE_URL}/api/charges", body: '{"amount":"10.00","currency":"PLN"}'
+    assert_predicate request, :sent?
+
+    response = request.response
+
     assert_predicate response, :success?
 
     charge = response.body #: as !nil
@@ -85,21 +89,46 @@ class RequestBaseTest < Minitest::Test
     assert_equal %w[pay_1 new], [charge.id, charge.state]
   end
 
-  def test_each_call_sends_again_and_returns_a_new_response
+  def test_second_call_raises_without_sending_again
     stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 201, body: '{"id":"pay_1"}')
+    request = create_thing.call
+    response = request.response
+
+    error = assert_raises(EspagoClient::Error) { request.call }
+
+    assert_equal 'the request was already sent', error.message
+    assert_requested :post, "#{BASE_URL}/api/charges", times: 1
+    assert_same response, request.response
+  end
+
+  def test_response_raises_before_call
     request = create_thing
 
-    first = request.call
-    second = request.call
+    refute_predicate request, :sent?
 
-    assert_requested :post, "#{BASE_URL}/api/charges", times: 2
-    refute_same first, second
+    error = assert_raises(EspagoClient::Error) { request.response }
+
+    assert_equal 'the request has not been sent', error.message
+  end
+
+  def test_call_that_raises_spends_the_request_without_a_response
+    stub_request(:post, "#{BASE_URL}/api/charges").to_raise(ArgumentError)
+    request = create_thing
+
+    assert_raises(ArgumentError) { request.call }
+    assert_predicate request, :sent?
+
+    error = assert_raises(EspagoClient::Error) { request.response }
+
+    assert_equal 'the request was sent but got no response', error.message
+    assert_raises(EspagoClient::Error) { request.call }
+    assert_requested :post, "#{BASE_URL}/api/charges", times: 1
   end
 
   def test_call_returns_failure_for_espago_errors
     stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 422, body: '{"errors":[{"code":"amount:invalid","param":"amount"}]}')
 
-    response = create_thing.call
+    response = create_thing.call.response
 
     assert_predicate response, :failure?
     assert_equal ['amount'], response.errors.map(&:param)
@@ -108,7 +137,7 @@ class RequestBaseTest < Minitest::Test
   def test_call_returns_uncertain_for_transport_errors
     stub_request(:post, "#{BASE_URL}/api/charges").to_raise(Net::ReadTimeout)
 
-    response = create_thing.call
+    response = create_thing.call.response
 
     assert_predicate response, :uncertain?
     assert_equal :timeout, response.error
@@ -117,7 +146,7 @@ class RequestBaseTest < Minitest::Test
   def test_bodyless_request_uses_path_params_and_sends_no_body
     stub_request(:delete, "#{BASE_URL}/api/clients/cli_1").to_return(status: 204, body: '')
 
-    response = DeleteThing.new(env: @env, client_id: 'cli_1').call
+    response = DeleteThing.new(env: @env, client_id: 'cli_1').call.response
 
     assert_requested(:delete, "#{BASE_URL}/api/clients/cli_1") { |request| request.body.nil? || request.body.empty? }
     assert_predicate response, :success?

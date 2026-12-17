@@ -43,7 +43,7 @@ class CreateChargeTest < Minitest::Test
     stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 201, body: fixture('charge_new'))
 
     request = EspagoClient::Request::CreateCharge.new(env: build_env) { |b| b.amount = 10 }
-    response = request.call
+    response = request.call.response
 
     assert_requested :post, "#{BASE_URL}/api/charges", body: '{"amount":"10.00"}'
     assert_predicate response, :success?
@@ -59,7 +59,7 @@ class CreateChargeTest < Minitest::Test
     stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 422, body: raw_body)
 
     request = EspagoClient::Request::CreateCharge.new(env: build_env) { |b| b.amount = 10 }
-    response = request.call
+    response = request.call.response
 
     assert_predicate response, :failure?
     assert_equal ['card:blank'], response.errors.map(&:code)
@@ -69,7 +69,7 @@ class CreateChargeTest < Minitest::Test
     stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 201, body: '{"id":"pay_1","amount":"ten"}')
 
     request = EspagoClient::Request::CreateCharge.new(env: build_env) { |b| b.amount = 10 }
-    response = request.call
+    response = request.call.response
 
     assert_predicate response, :uncertain?
     assert_equal :parse_error, response.error
