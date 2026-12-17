@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Charge
       # POST /api/secure_web_page_register, which returns the redirect_url of a Secure Web Page payment.
-      class RegisterSecureWebPage < PostBase
+      class RegisterSecureWebPage < Base::Post
         # Takes the charge parameters and payment_methods, with cof limited to storing.
         class Body < Init::Body
           attribute :kind, Shale::Type::String, doc: 'sale or preauth.'

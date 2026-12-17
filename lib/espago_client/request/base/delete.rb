@@ -4,7 +4,7 @@
 module EspagoClient
   module Request
     # @abstract
-    class DeleteBase < Base
+    class Base::Delete < Base
       RequestBody = type_member { { fixed: NilClass } }
       ResponseBody = type_member
 

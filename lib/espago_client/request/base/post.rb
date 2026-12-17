@@ -4,7 +4,7 @@
 module EspagoClient
   module Request
     # @abstract
-    class PostBase < Base
+    class Base::Post < Base
       RequestBody = type_member { { upper: T.nilable(Shale::Mapper) } }
       ResponseBody = type_member
 

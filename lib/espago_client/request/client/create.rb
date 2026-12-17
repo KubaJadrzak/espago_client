@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Client
       # POST /api/clients
-      class Create < PostBase
+      class Create < Base::Post
         class Body < Shale::Mapper
           include Shale::Builder
 

@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Client
       # Fills card_type, country, currency and bank of the client's card. Espago enables it per merchant account and answers 403 otherwise.
-      class CheckCard < PostBase
+      class CheckCard < Base::Post
         RequestBody = type_member { { fixed: NilClass } }
         ResponseBody = type_member { { fixed: Model::Client } }
 

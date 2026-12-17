@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Charge
       # DELETE /api/charges/:id, which reverses an unsettled charge in full.
-      class Reverse < DeleteBase
+      class Reverse < Base::Delete
         RequestBody = type_member { { fixed: NilClass } }
         ResponseBody = type_member { { fixed: Model::Charge } }
 

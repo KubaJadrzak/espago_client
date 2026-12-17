@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Charge
       # Without a block Espago captures the whole preauthorized amount.
-      class Complete < PostBase
+      class Complete < Base::Post
         class Body < Shale::Mapper
           include Shale::Builder
 

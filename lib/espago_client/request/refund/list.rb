@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Refund
       # GET /api/charges/:charge_id/refunds
-      class List < GetBase
+      class List < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
         ResponseBody = type_member { { fixed: Model::RefundList } }
 

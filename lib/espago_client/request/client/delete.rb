@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Client
       # DELETE /api/clients/:id. Espago answers 204, so the response body is always nil.
-      class Delete < DeleteBase
+      class Delete < Base::Delete
         RequestBody = type_member { { fixed: NilClass } }
         ResponseBody = type_member { { fixed: NilClass } }
 

@@ -4,7 +4,7 @@
 module EspagoClient
   module Request
     module Charge
-      class DecideDcc < PostBase
+      class DecideDcc < Base::Post
         class Body < Shale::Mapper
           include Shale::Builder
 

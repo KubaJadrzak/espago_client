@@ -13,7 +13,7 @@ class RequestBaseTest < Minitest::Test
     attribute :state, Shale::Type::String
   end
 
-  class CreateThing < EspagoClient::Request::PostBase
+  class CreateThing < EspagoClient::Request::Base::Post
     class Body < Shale::Mapper
       include Shale::Builder
 
@@ -34,7 +34,7 @@ class RequestBaseTest < Minitest::Test
     def parse_body(raw_body) = Charge.from_hash(EspagoClient::Json.parse_object(raw_body))
   end
 
-  class GetThing < EspagoClient::Request::GetBase
+  class GetThing < EspagoClient::Request::Base::Get
     RequestBody = type_member { { fixed: NilClass } }
     ResponseBody = type_member { { fixed: Charge } }
 
@@ -43,7 +43,7 @@ class RequestBaseTest < Minitest::Test
     def parse_body(raw_body) = Charge.from_hash(EspagoClient::Json.parse_object(raw_body))
   end
 
-  class UpdateThing < EspagoClient::Request::PutBase
+  class UpdateThing < EspagoClient::Request::Base::Put
     RequestBody = type_member { { fixed: CreateThing::Body } }
     ResponseBody = type_member { { fixed: NilClass } }
 
@@ -56,7 +56,7 @@ class RequestBaseTest < Minitest::Test
     def parse_body(_raw_body) = nil
   end
 
-  class DeleteThing < EspagoClient::Request::DeleteBase
+  class DeleteThing < EspagoClient::Request::Base::Delete
     RequestBody = type_member { { fixed: NilClass } }
     ResponseBody = type_member { { fixed: NilClass } }
 

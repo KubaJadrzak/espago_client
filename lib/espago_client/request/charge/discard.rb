@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Charge
       # Espago discards only a charge in state new, dcc_decision or tds_redirected.
-      class Discard < PostBase
+      class Discard < Base::Post
         RequestBody = type_member { { fixed: NilClass } }
         ResponseBody = type_member { { fixed: Model::Charge } }
 

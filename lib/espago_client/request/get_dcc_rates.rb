@@ -3,7 +3,7 @@
 
 module EspagoClient
   module Request
-    class GetDccRates < GetBase
+    class GetDccRates < Base::Get
       RequestBody = type_member { { fixed: NilClass } }
       ResponseBody = type_member { { fixed: Model::DccRates } }
 

@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Charge
       # Espago puts 25 charges on a page unless per says otherwise.
-      class List < GetBase
+      class List < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
         ResponseBody = type_member { { fixed: Model::ChargeList } }
 

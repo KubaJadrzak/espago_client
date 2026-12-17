@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Client
       # Espago reserves and releases a small amount to check the stored card. The result is in card.authorized.
-      class Authorize < PostBase
+      class Authorize < Base::Post
         RequestBody = type_member { { fixed: NilClass } }
         ResponseBody = type_member { { fixed: Model::Client } }
 

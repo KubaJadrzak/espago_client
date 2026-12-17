@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Client
       # Espago replaces raw card data whole, so a new card needs all six CardData fields even if only one changed.
-      class Update < PutBase
+      class Update < Base::Put
         RequestBody = type_member { { fixed: Create::Body } }
         ResponseBody = type_member { { fixed: Model::Client } }
 

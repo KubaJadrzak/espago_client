@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Client
       # GET /api/clients
-      class List < GetBase
+      class List < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
         ResponseBody = type_member { { fixed: Model::ClientList } }
 

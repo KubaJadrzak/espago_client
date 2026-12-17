@@ -4,7 +4,7 @@
 module EspagoClient
   module Request
     # @abstract
-    class GetBase < Base
+    class Base::Get < Base
       RequestBody = type_member { { fixed: NilClass } }
       ResponseBody = type_member
 

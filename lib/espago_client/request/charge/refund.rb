@@ -5,7 +5,7 @@ module EspagoClient
   module Request
     module Charge
       # POST /api/charges/:id/refund. Without a block it refunds the whole amount and sends no body.
-      class Refund < PostBase
+      class Refund < Base::Post
         class Body < Shale::Mapper
           include Shale::Builder
 
