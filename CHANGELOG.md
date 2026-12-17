@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
 - **Breaking:** `Request::Base#call` returns the request instead of the response, and attaches the response as `request.response`. Replace `request.call` with `request.call.response` where the response is used.
 - A request is sent at most once: a second `#call` raises `EspagoClient::Error`, and so does `#response` before `#call`. `#sent?` is true from the moment `#call` starts.
 
