@@ -31,3 +31,5 @@ jobs:
         run: bundle exec rake
 
       - uses: rubygems/release-gem@v1
+        with:
+          owner: '242002'
