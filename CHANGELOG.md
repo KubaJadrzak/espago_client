@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-17
+
 - **Breaking:** the base classes live under `Request::Base`. Rename `Request::GetBase` to `Request::Base::Get`, `PostBase` to `Base::Post`, `PutBase` to `Base::Put` and `DeleteBase` to `Base::Delete`.
 
 ## [0.6.0] - 2026-12-17
