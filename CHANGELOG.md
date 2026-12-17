@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-17
+
 - **Breaking:** requests are grouped by resource under `Request::Charge`, `Request::Refund`, `Request::Client` and `Request::Token`. Rename `CreateCharge` to `Charge::Create`, `InitCharge` to `Charge::Init`, `RegisterSecureWebPage` to `Charge::RegisterSecureWebPage`, `GetCharge` to `Charge::Get`, `RefundCharge` to `Charge::Refund`, `ReverseCharge` to `Charge::Reverse` and `DeleteClient` to `Client::Delete`. `GetDccRates`, `TestConnection` and the base classes stay directly under `Request`.
 
 ### Charges
