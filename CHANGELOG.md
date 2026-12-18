@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-18
+
 - **Breaking:** `Request::Refund::Create` is now `Request::Refund::CreateWithoutCharge`, because it sends money with no charge behind it. To refund a charge, use `Request::Charge::Refund`.
 - **Breaking:** `Request::GetDccRates` is now `Request::DccRates::Get`.
 
