@@ -58,7 +58,7 @@ class ChargeCreateTest < Minitest::Test
     response = request.call.response
 
     assert_requested :post, "#{BASE_URL}/api/charges", body: '{"amount":"10.00"}'
-    assert_predicate response, :success?
+    assert_predicate response, :request_succeeded?
 
     charge = response.body #: as !nil
 
@@ -73,8 +73,8 @@ class ChargeCreateTest < Minitest::Test
     request = EspagoClient::Request::Charge::Create.new(env: build_env) { |b| b.amount = 10 }
     response = request.call.response
 
-    assert_predicate response, :failure?
-    assert_equal ['card:blank'], response.errors.map(&:code)
+    assert_predicate response, :request_failed?
+    assert_equal ['card:blank'], response.api_errors.map(&:code)
   end
 
   def test_a_charge_espago_sent_that_cannot_be_parsed_is_uncertain
@@ -83,7 +83,7 @@ class ChargeCreateTest < Minitest::Test
     request = EspagoClient::Request::Charge::Create.new(env: build_env) { |b| b.amount = 10 }
     response = request.call.response
 
-    assert_predicate response, :uncertain?
-    assert_equal :parse_error, response.error
+    assert_predicate response, :request_uncertain?
+    assert_equal :parse_error, response.http_error
   end
 end

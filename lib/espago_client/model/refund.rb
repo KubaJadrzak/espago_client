@@ -14,6 +14,12 @@ module EspagoClient
       attribute :reject_reason, Shale::Type::String
       attribute :external_id, Shale::Type::String
       attribute :created_at, Type::EpochTime
+
+      #: -> bool
+      def executed? = state == 'executed'
+
+      #: -> bool
+      def rejected? = state == 'rejected'
     end
   end
 end

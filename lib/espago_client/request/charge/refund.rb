@@ -14,7 +14,7 @@ module EspagoClient
         end
 
         RequestBody = type_member { { fixed: T.nilable(Body) } }
-        ResponseBody = type_member { { fixed: Model::Charge } }
+        ResponseType = type_member { { fixed: Response::ChargeRefund } }
 
         #: (env: Env, charge_id: String) ?{ (Body) -> void } -> void
         def initialize(env:, charge_id:, &)
@@ -27,8 +27,8 @@ module EspagoClient
         def path = "api/charges/#{@charge_id}/refund"
 
         # @override
-        #: (String raw_body) -> Model::Charge
-        def parse_body(raw_body) = Model::Charge.parse(raw_body)
+        #: (Connection::Result result) -> Response::ChargeRefund
+        def build_response(result) = Response::ChargeRefund.new(result)
       end
     end
   end

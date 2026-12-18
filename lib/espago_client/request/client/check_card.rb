@@ -6,8 +6,15 @@ module EspagoClient
     module Client
       # Fills card_type, country, currency and bank of the client's card. Espago enables it per merchant account and answers 403 otherwise.
       class CheckCard < Base::Post
+        class Response < EspagoClient::Response::Client
+          Body = type_member { { fixed: Model::Client } }
+
+          #: -> bool
+          def card_checked? = request_succeeded?
+        end
+
         RequestBody = type_member { { fixed: NilClass } }
-        ResponseBody = type_member { { fixed: Model::Client } }
+        ResponseType = type_member { { fixed: Response } }
 
         #: (env: Env, client_id: String) -> void
         def initialize(env:, client_id:)
@@ -20,8 +27,8 @@ module EspagoClient
         def path = "api/clients/#{@client_id}/check_type"
 
         # @override
-        #: (String raw_body) -> Model::Client
-        def parse_body(raw_body) = Model::Client.parse(raw_body)
+        #: (Connection::Result result) -> Response
+        def build_response(result) = Response.new(result)
       end
     end
   end

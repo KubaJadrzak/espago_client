@@ -28,8 +28,8 @@ class RefundGetTest < Minitest::Test
 
     response = EspagoClient::Request::Refund::Get.new(env: build_env, charge_id: 'pay_a34Q8HZM87PRyrEC', refund_id: 'rfd_six_a34Uy2m9XXsIuJL7').call.response
 
-    assert_predicate response, :failure?
-    assert_equal 404, response.status
+    assert_predicate response, :request_failed?
+    assert_equal 404, response.http_status
   end
 
   def test_refuses_empty_ids

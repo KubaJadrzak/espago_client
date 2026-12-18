@@ -8,7 +8,7 @@ module EspagoClient
       extend T::Generic
 
       RequestBody = type_member { { upper: T.nilable(Shale::Mapper) } }
-      ResponseBody = type_member
+      ResponseType = type_member { { upper: Response[T.untyped] } }
 
       #: Env
       attr_reader :env
@@ -21,7 +21,7 @@ module EspagoClient
         @env = env
         @body = body
         @sent = false #: bool
-        @response = nil #: Response[ResponseBody]?
+        @response = nil #: ResponseType?
       end
 
       #: -> self
@@ -30,11 +30,11 @@ module EspagoClient
 
         @sent = true
         result = @env.connection.call(http_method:, path:, body: @body&.to_json, query:)
-        @response = Response.new(result, ->(raw_body) { parse_body(raw_body) })
+        @response = build_response(result)
         self
       end
 
-      #: -> Response[ResponseBody]
+      #: -> ResponseType
       def response
         response = @response
         return response if response
@@ -57,8 +57,8 @@ module EspagoClient
       def path = super
 
       # @abstract
-      #: (String raw_body) -> ResponseBody
-      def parse_body(raw_body) = super
+      #: (Connection::Result result) -> ResponseType
+      def build_response(result) = super
 
       #: -> Hash[Symbol, String | Integer]
       def query = {}

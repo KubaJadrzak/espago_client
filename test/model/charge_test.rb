@@ -78,19 +78,20 @@ class ChargeTest < Minitest::Test
   end
 
   def test_group_predicates
-    pending = %w[new preauthorized authorized tds2_challenge tds_redirected dcc_decision blik_decision blik_redirected transfer_redirected]
-    declined = %w[rejected failed resigned discarded]
+    pending = %w[new tds2_challenge tds_redirected dcc_decision blik_decision blik_redirected transfer_redirected]
+    declined = %w[rejected failed resigned discarded refund_rejected]
+    success = %w[executed preauthorized authorized reversed refunded refund_executed]
 
     assert_equal(pending, Charge::STATES.select { |state| charge_in(state).pending? })
     assert_equal(declined, Charge::STATES.select { |state| charge_in(state).declined? })
+    assert_equal(success, Charge::STATES.select { |state| charge_in(state).success? })
   end
 
-  def test_executed_reversed_and_refunded_are_in_no_group
-    %w[executed reversed refunded].each do |state|
+  def test_every_state_is_in_exactly_one_group
+    Charge::STATES.each do |state|
       charge = charge_in(state)
 
-      refute_predicate charge, :pending?
-      refute_predicate charge, :declined?
+      assert_equal 1, [charge.success?, charge.pending?, charge.declined?].count(true), state
     end
   end
 
@@ -99,6 +100,7 @@ class ChargeTest < Minitest::Test
 
     assert_equal 'tds_prtcpt', charge.state
     assert(Charge::STATES.none? { |state| charge.public_send(:"#{state}?") })
+    refute_predicate charge, :success?
     refute_predicate charge, :pending?
     refute_predicate charge, :declined?
   end

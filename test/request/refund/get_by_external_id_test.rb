@@ -22,8 +22,8 @@ class RefundGetByExternalIdTest < Minitest::Test
 
     response = EspagoClient::Request::Refund::GetByExternalId.new(env: build_env, charge_id: 'pay_1', external_id: 'refund_404').call.response
 
-    assert_predicate response, :failure?
-    assert_empty response.errors
+    assert_predicate response, :request_failed?
+    assert_empty response.api_errors
   end
 
   def test_escapes_the_external_id

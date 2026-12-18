@@ -63,7 +63,7 @@ class ClientCreateTest < Minitest::Test
     request = EspagoClient::Request::Client::Create.new(env: build_env) { |b| b.card = 'cc_1' }
     response = request.call.response
 
-    assert_predicate response, :failure?
-    assert_equal ['card:invalid'], response.errors.map(&:code)
+    assert_predicate response, :request_failed?
+    assert_equal ['card:invalid'], response.api_errors.map(&:code)
   end
 end

@@ -12,7 +12,7 @@ module EspagoClient
         end
 
         RequestBody = type_member { { fixed: Body } }
-        ResponseBody = type_member { { fixed: Model::Charge } }
+        ResponseType = type_member { { fixed: Response::Charge } }
 
         #: (env: Env) { (Body) -> void } -> void
         def initialize(env:, &)
@@ -24,8 +24,8 @@ module EspagoClient
         def path = 'api/charges/init'
 
         # @override
-        #: (String raw_body) -> Model::Charge
-        def parse_body(raw_body) = Model::Charge.parse(raw_body)
+        #: (Connection::Result result) -> Response::Charge
+        def build_response(result) = Response::Charge.new(result)
       end
     end
   end

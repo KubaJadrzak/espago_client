@@ -16,6 +16,17 @@ class BackRequestTest < Minitest::Test
     assert_same raw_body, back_request.raw_body
   end
 
+  def test_tells_what_happened_to_the_charge
+    executed = EspagoClient::BackRequest.new(fixture('charge_executed_apple_pay'))
+    rejected = EspagoClient::BackRequest.new(fixture('charge_rejected'))
+
+    assert_predicate executed, :charge_executed?
+    assert_predicate executed, :charge_success?
+    assert_predicate rejected, :charge_rejected?
+    assert_predicate rejected, :charge_declined?
+    refute_predicate rejected, :charge_success?
+  end
+
   def test_matches_the_response_interface
     %i[body raw_body].each do |name|
       assert_includes EspagoClient::BackRequest.public_instance_methods, name

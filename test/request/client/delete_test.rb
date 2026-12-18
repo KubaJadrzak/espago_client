@@ -15,7 +15,7 @@ class ClientDeleteTest < Minitest::Test
 
     assert_nil request.body
     assert_requested :delete, url
-    assert_predicate response, :success?
+    assert_predicate response, :request_succeeded?
     assert_nil response.body
   end
 
@@ -24,8 +24,8 @@ class ClientDeleteTest < Minitest::Test
 
     response = EspagoClient::Request::Client::Delete.new(env: build_env, client_id: 'cli_gone').call.response
 
-    assert_predicate response, :failure?
-    assert_empty response.errors
+    assert_predicate response, :request_failed?
+    assert_empty response.api_errors
   end
 
   def test_refuses_an_empty_client_id

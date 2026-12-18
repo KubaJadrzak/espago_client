@@ -7,7 +7,7 @@ module EspagoClient
       # GET /api/charges/:charge_id/refunds
       class List < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
-        ResponseBody = type_member { { fixed: Model::RefundList } }
+        ResponseType = type_member { { fixed: Response[Model::RefundList] } }
 
         #: (env: Env, charge_id: String, ?page: Integer?, ?per: Integer?) -> void
         def initialize(env:, charge_id:, page: nil, per: nil)
@@ -26,8 +26,8 @@ module EspagoClient
         def query = { page: @page, per: @per }.compact
 
         # @override
-        #: (String raw_body) -> Model::RefundList
-        def parse_body(raw_body) = Model::RefundList.parse(raw_body)
+        #: (Connection::Result result) -> Response[Model::RefundList]
+        def build_response(result) = Response[Model::RefundList].new(result, ->(raw_body) { Model::RefundList.parse(raw_body) })
       end
     end
   end

@@ -6,8 +6,15 @@ module EspagoClient
     module Client
       # Espago replaces raw card data whole, so a new card needs all six CardData fields even if only one changed.
       class Update < Base::Put
+        class Response < EspagoClient::Response::Client
+          Body = type_member { { fixed: Model::Client } }
+
+          #: -> bool
+          def client_updated? = request_succeeded?
+        end
+
         RequestBody = type_member { { fixed: Create::Body } }
-        ResponseBody = type_member { { fixed: Model::Client } }
+        ResponseType = type_member { { fixed: Response } }
 
         #: (env: Env, client_id: String) { (Create::Body) -> void } -> void
         def initialize(env:, client_id:, &)
@@ -20,8 +27,8 @@ module EspagoClient
         def path = "api/clients/#{@client_id}"
 
         # @override
-        #: (String raw_body) -> Model::Client
-        def parse_body(raw_body) = Model::Client.parse(raw_body)
+        #: (Connection::Result result) -> Response
+        def build_response(result) = Response.new(result)
       end
     end
   end

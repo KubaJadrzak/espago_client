@@ -7,7 +7,7 @@ module EspagoClient
       # GET /api/charges/:charge_id/refunds/:refund_id
       class Get < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
-        ResponseBody = type_member { { fixed: Model::Refund } }
+        ResponseType = type_member { { fixed: Response::Refund } }
 
         #: (env: Env, charge_id: String, refund_id: String) -> void
         def initialize(env:, charge_id:, refund_id:)
@@ -21,8 +21,8 @@ module EspagoClient
         def path = "api/charges/#{@charge_id}/refunds/#{@refund_id}"
 
         # @override
-        #: (String raw_body) -> Model::Refund
-        def parse_body(raw_body) = Model::Refund.parse(raw_body)
+        #: (Connection::Result result) -> Response::Refund
+        def build_response(result) = Response::Refund.new(result)
       end
     end
   end

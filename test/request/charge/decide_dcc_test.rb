@@ -15,7 +15,7 @@ class ChargeDecideDccTest < Minitest::Test
     response = request.call.response
 
     assert_requested :post, URL, body: '{"decision":"Y"}'
-    assert_predicate response, :success?
+    assert_predicate response, :request_succeeded?
   end
 
   def test_reads_the_errors_espago_sends_as_a_bare_array
@@ -25,8 +25,8 @@ class ChargeDecideDccTest < Minitest::Test
     request = EspagoClient::Request::Charge::DecideDcc.new(env: build_env, charge_id: 'pay_7724xNjCpNPWYevy') { |b| b.decision = 'N' }
     response = request.call.response
 
-    assert_predicate response, :failure?
-    assert_equal ['charge:not_possible_decision'], response.errors.map(&:code)
+    assert_predicate response, :request_failed?
+    assert_equal ['charge:not_possible_decision'], response.api_errors.map(&:code)
   end
 
   def test_refuses_an_empty_charge_id

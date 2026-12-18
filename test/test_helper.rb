@@ -14,6 +14,14 @@ module TestSupport
     EspagoClient::Env.new(base_url: BASE_URL, app_id: 'ms_app', password: 'secret')
   end
 
+  def build_result(status: nil, body: nil, error: nil)
+    EspagoClient::Connection::Result.new(status:, body:, error:)
+  end
+
+  def true_predicates(subject, names)
+    names.select { |name| subject.public_send(name) }
+  end
+
   def fixture(name)
     File.read(File.join(FIXTURES_DIR, "#{name}.json"))
   end

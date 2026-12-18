@@ -38,22 +38,29 @@ request.call
 
 `#call` sends the request and returns it, with Espago's reply attached as `request.response`. A request is sent at most once: a second `#call` raises `EspagoClient::Error`, and so does `request.response` before the request is sent. `request.sent?` turns true as soon as `#call` starts, and `request.response?` tells, without raising, whether a response is attached: it stays false when `#call` raised before Espago's reply was read. To send again, build a new request.
 
-Every response is exactly one of `success?`, `failure?` and `uncertain?`:
+A response says separately whether the request worked and what happened to the payment. Espago answers 201 to a rejected payment too, so ask for the charge first:
 
 ```ruby
 response = request.response
 
-if response.success?
-  charge = response.body # an EspagoClient::Model::Charge
-  charge.executed?
-elsif response.failure?
-  response.errors.map(&:message) # Espago processed nothing
+if response.charge_executed?
+  # the money was taken
+elsif response.charge_pending?
+  # send the customer to response.body.redirect_url, or wait for the back request
+elsif response.charge_declined?
+  # no money was taken, see response.body.reject_reason
+elsif response.request_failed?
+  response.api_errors.map(&:message) # Espago processed nothing
 else
-  response.error # :timeout, :server_error, :parse_error, ...: record it and check the charge later
+  # unknown: record response.http_error (:timeout, :server_error, ...) and check the charge later
 end
 ```
 
-`response.raw_body` keeps Espago's reply exactly as received. `response.errors` reads every error format Espago uses into `Model::Error` objects: a list of errors (bare or under `errors`), messages keyed by parameter, and a single `error` message.
+With `complete: false`, ask `charge_preauthorized?` first: the money is reserved, and `charge_executed?` stays false until you capture it.
+
+**A false `charge_executed?` does not mean the customer wasn't charged.** It is also false after a timeout, when Espago may have taken the money. Check `request_uncertain?` before you charge again.
+
+`response.raw_body` keeps Espago's reply exactly as received. `response.api_errors` reads every error format Espago uses into `Model::Error` objects: a list of errors (bare or under `errors`), messages keyed by parameter, and a single `error` message.
 
 ### Requests
 
@@ -107,6 +114,39 @@ list.count
 list.charges
 ```
 
+### Response methods
+
+Every response is exactly one of `request_succeeded?` (a 2xx with a readable body), `request_failed?` (a 4xx) and `request_uncertain?` (anything else). `response.http_status` is the HTTP status.
+
+Two fields explain a request that did not succeed. `http_error` is the gem's one-word reason, and is nil only when the request succeeded. `api_errors` is what Espago said was wrong with the request. It is filled only after a 4xx, and is empty when Espago gave no details, as with a 404.
+
+| `http_error` | When | Outcome |
+| --- | --- | --- |
+| `:client_error` | 4xx | `request_failed?` |
+| `:server_error` | 5xx | `request_uncertain?` |
+| `:unexpected_status` | any other status, such as a redirect | `request_uncertain?` |
+| `:parse_error` | a 2xx whose body could not be read | `request_uncertain?` |
+| `:timeout`, `:connection_failed`, `:ssl_error` | no reply | `request_uncertain?` |
+
+On top of these, each response has methods for what its request was about:
+
+| Request class | Methods |
+| --- | --- |
+| `Charge::*`, except `Refund` and `List` | `charge_<state>?` for every state, `charge_success?`, `charge_pending?`, `charge_declined?`, `charge_not_found?` |
+| `Charge::Refund` | `refund_executed?`, `refund_rejected?`, `charge_not_found?` |
+| `Refund::Create` | `refund_executed?`, `refund_rejected?` |
+| `Refund::Get`, `Refund::GetByExternalId` | `refund_executed?`, `refund_rejected?`, `refund_not_found?` |
+| `Client::Create` | `client_created?`, `card_authorized?`, `card_authorization_failed?` |
+| `Client::Update` | `client_updated?`, `card_authorized?`, `card_authorization_failed?`, `client_not_found?` |
+| `Client::Get`, `Client::Authorize` | `card_authorized?`, `card_authorization_failed?`, `client_not_found?` |
+| `Client::CheckCard` | `card_checked?`, `client_not_found?` |
+| `Client::Delete` | `client_deleted?`, `client_not_found?` |
+| `Client::CreateCardPage` | `card_page_created?` |
+| `Token::CheckCard` | `card_checked?` |
+| `TestConnection` | `connection_test_passed?`, `connection_test_failed?` |
+
+All of them are false when the response has no body, except the `_not_found?` ones, which are true for a 404, and `client_deleted?`. `card_authorized?` and `card_authorization_failed?` are both false until the card has been checked. The refund methods read `last_refund`, and are both false when Espago leaves it out.
+
 `Client::CheckCard` and `Token::CheckCard` work only after Espago support enables card type checks for the merchant account. Otherwise Espago answers 403 with `access:denied`.
 
 ### Raw card data
@@ -126,7 +166,15 @@ Espago needs all six fields, including in `Client::Update`, where it replaces th
 
 ### Charge states
 
-`charge.state` is a String, so a state Espago adds later still parses. Each documented state has a predicate, such as `executed?` or `tds_redirected?`, and two group predicates sit on top: `pending?` while Espago hasn't finished, and `declined?` for `rejected`, `failed`, `resigned` and `discarded`. Only `executed` means the money was taken. A standalone refund from `Refund::Create` ends in `refund_executed` or `refund_rejected`, which belong to neither group.
+`charge.state` is a String, so a state Espago adds later still parses. Each documented state has a predicate on the charge, such as `executed?`, and on the response, such as `charge_executed?`. Every documented state also belongs to exactly one group:
+
+| Group | States |
+| --- | --- |
+| `success?`, `charge_success?` | `executed`, `preauthorized`, `authorized`, `refunded`, `reversed`, `refund_executed` |
+| `pending?`, `charge_pending?` | `new`, `tds2_challenge`, `tds_redirected`, `dcc_decision`, `blik_decision`, `blik_redirected`, `transfer_redirected` |
+| `declined?`, `charge_declined?` | `rejected`, `failed`, `resigned`, `discarded`, `refund_rejected` |
+
+Only `executed` means the money was taken. `charge_success?` is also true for a preauthorization you still have to capture and for money you gave back, so ship an order on `charge_executed?`. Don't use `issuer_response_code` to tell the outcome: the sandbox sends `00` with rejected charges too.
 
 ### Back requests
 
@@ -134,7 +182,8 @@ Pass the raw body that Espago posted:
 
 ```ruby
 back_request = EspagoClient::BackRequest.new(request.raw_post)
-back_request.body.executed?
+back_request.charge_executed? # every charge_ method except charge_not_found?
+back_request.body # the Model::Charge
 back_request.raw_body
 ```
 
@@ -180,7 +229,7 @@ token.to_s  # => "cc_…"
 token.token # => the Model::Token, with its card
 ```
 
-`:accepted` (the default) gives a card that the sandbox accepts, and `:rejected` one that it rejects. `new` raises `EspagoClient::Sandbox::CardTokenError` when the sandbox cannot be reached or answers without a token. Like the wallet tokens, these work only in the sandbox.
+`:accepted` (the default) gives a card that the sandbox accepts, and `:rejected` one that it rejects, except on the `six_cc` channel, which accepts both. `new` raises `EspagoClient::Sandbox::CardTokenError` when the sandbox cannot be reached or answers without a token. Like the wallet tokens, these work only in the sandbox.
 
 ## Development
 

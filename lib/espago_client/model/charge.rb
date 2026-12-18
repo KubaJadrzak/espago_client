@@ -31,8 +31,6 @@ module EspagoClient
 
       PENDING_STATES = %w[
         new
-        preauthorized
-        authorized
         tds2_challenge
         tds_redirected
         dcc_decision
@@ -41,7 +39,9 @@ module EspagoClient
         transfer_redirected
       ].freeze #: Array[String]
 
-      DECLINED_STATES = %w[rejected failed resigned discarded].freeze #: Array[String]
+      SUCCESS_STATES = %w[executed preauthorized authorized refunded reversed refund_executed].freeze #: Array[String]
+
+      DECLINED_STATES = %w[rejected failed resigned discarded refund_rejected].freeze #: Array[String]
 
       STATES.each do |name|
         define_method(:"#{name}?") do
@@ -81,11 +81,15 @@ module EspagoClient
       attribute :eisop_token, EisopToken
       attribute :last_refund, Refund, doc: 'The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.'
 
+      # The last operation on the charge went through, so it is also true for a preauthorized, refunded or reversed charge.
+      #: -> bool
+      def success? = SUCCESS_STATES.include?(state)
+
       # Espago hasn't finished with the charge yet.
       #: -> bool
       def pending? = PENDING_STATES.include?(state)
 
-      # The charge ended without taking the money.
+      # The charge ended without taking the money, or the standalone refund without returning it.
       #: -> bool
       def declined? = DECLINED_STATES.include?(state)
     end

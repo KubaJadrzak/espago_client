@@ -12,6 +12,9 @@ module EspagoClient
 
       #: -> bool
       def passed? = state == 'passed'
+
+      #: -> bool
+      def failed? = state == 'failed'
     end
   end
 end

@@ -19,8 +19,18 @@ module EspagoClient
           attribute :negative_url, Shale::Type::String
         end
 
+        class Response < EspagoClient::Response
+          Body = type_member { { fixed: Model::ClientCardPage } }
+
+          #: (Connection::Result result) -> void
+          def initialize(result) = super(result, ->(raw_body) { Model::ClientCardPage.parse(raw_body) })
+
+          #: -> bool
+          def card_page_created? = request_succeeded?
+        end
+
         RequestBody = type_member { { fixed: Body } }
-        ResponseBody = type_member { { fixed: Model::ClientCardPage } }
+        ResponseType = type_member { { fixed: Response } }
 
         #: (env: Env) { (Body) -> void } -> void
         def initialize(env:, &)
@@ -32,8 +42,8 @@ module EspagoClient
         def path = 'api/clients/card_page'
 
         # @override
-        #: (String raw_body) -> Model::ClientCardPage
-        def parse_body(raw_body) = Model::ClientCardPage.parse(raw_body)
+        #: (Connection::Result result) -> Response
+        def build_response(result) = Response.new(result)
       end
     end
   end

@@ -23,9 +23,9 @@ class ChargeGetByExternalIdTest < Minitest::Test
 
     response = EspagoClient::Request::Charge::GetByExternalId.new(env: build_env, external_id: 'order_404').call.response
 
-    assert_predicate response, :failure?
-    assert_equal 404, response.status
-    assert_empty response.errors
+    assert_predicate response, :request_failed?
+    assert_equal 404, response.http_status
+    assert_empty response.api_errors
   end
 
   def test_escapes_the_external_id

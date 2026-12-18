@@ -26,8 +26,8 @@ class ChargeDiscardTest < Minitest::Test
 
     response = EspagoClient::Request::Charge::Discard.new(env: build_env, charge_id: 'pay_a34cCkUvpLgKPvDJ').call.response
 
-    assert_predicate response, :failure?
-    assert_equal ['charge:not_discardable'], response.errors.map(&:code)
+    assert_predicate response, :request_failed?
+    assert_equal ['charge:not_discardable'], response.api_errors.map(&:code)
   end
 
   def test_refuses_an_empty_charge_id

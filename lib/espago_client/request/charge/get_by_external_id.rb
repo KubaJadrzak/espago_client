@@ -7,7 +7,7 @@ module EspagoClient
       # Espago answers 404 with an empty body when no charge has the external_id.
       class GetByExternalId < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
-        ResponseBody = type_member { { fixed: Model::Charge } }
+        ResponseType = type_member { { fixed: Response::Charge } }
 
         #: (env: Env, external_id: String) -> void
         def initialize(env:, external_id:)
@@ -20,8 +20,8 @@ module EspagoClient
         def path = "api/charges/external_id/#{@external_id}"
 
         # @override
-        #: (String raw_body) -> Model::Charge
-        def parse_body(raw_body) = Model::Charge.parse(raw_body)
+        #: (Connection::Result result) -> Response::Charge
+        def build_response(result) = Response::Charge.new(result)
       end
     end
   end

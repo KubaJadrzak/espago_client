@@ -8,11 +8,11 @@ module EspagoClient
     Body = type_member
 
     SUCCESS_STATUSES = 200..299 #: Range[Integer]
-    FAILURE_STATUSES = 400..499 #: Range[Integer]
+    CLIENT_ERROR_STATUSES = 400..499 #: Range[Integer]
     SERVER_ERROR_STATUSES = 500..599 #: Range[Integer]
 
     #: Integer?
-    attr_reader :status
+    attr_reader :http_status
 
     #: String?
     attr_reader :raw_body
@@ -21,45 +21,44 @@ module EspagoClient
     attr_reader :body
 
     #: Array[Model::Error]
-    attr_reader :errors
+    attr_reader :api_errors
 
     #: Symbol?
-    attr_reader :error
+    attr_reader :http_error
 
     #: (Connection::Result result, ^(String raw_body) -> Body parse_body) -> void
     def initialize(result, parse_body)
-      @status = result.status #: Integer?
+      @http_status = result.status #: Integer?
       @raw_body = result.body #: String?
       @body = nil #: Body?
-      @errors = [] #: Array[Model::Error]
-      @error = result.error #: Symbol?
-      classify(parse_body) if @error.nil?
+      @api_errors = [] #: Array[Model::Error]
+      @http_error = result.error #: Symbol?
+      classify(parse_body) if @http_error.nil?
     end
 
     #: -> bool
-    def success?
-      @error.nil? && SUCCESS_STATUSES.cover?(@status)
-    end
+    def request_succeeded? = @http_error.nil?
 
     #: -> bool
-    def failure?
-      @error.nil? && FAILURE_STATUSES.cover?(@status)
-    end
+    def request_failed? = @http_error == :client_error
 
     #: -> bool
-    def uncertain?
-      !@error.nil?
-    end
+    def request_uncertain? = !request_succeeded? && !request_failed?
 
     private
 
+    #: -> bool
+    def not_found? = @http_status == 404
+
     #: (^(String raw_body) -> Body parse_body) -> void
     def classify(parse_body)
-      case @status
+      case @http_status
       when SUCCESS_STATUSES then read_body(parse_body)
-      when FAILURE_STATUSES then read_errors
-      when SERVER_ERROR_STATUSES then @error = :server_error
-      else @error = :unexpected_status
+      when CLIENT_ERROR_STATUSES
+        @http_error = :client_error
+        read_api_errors
+      when SERVER_ERROR_STATUSES then @http_error = :server_error
+      else @http_error = :unexpected_status
       end
     end
 
@@ -67,14 +66,14 @@ module EspagoClient
     def read_body(parse_body)
       @body = parse_body.call(@raw_body.to_s)
     rescue ParseError
-      @error = :parse_error
+      @http_error = :parse_error
     end
 
     #: -> void
-    def read_errors
-      @errors = errors_from(JSON.parse(@raw_body.to_s))
+    def read_api_errors
+      @api_errors = errors_from(JSON.parse(@raw_body.to_s))
     rescue JSON::ParserError
-      @errors = []
+      @api_errors = []
     end
 
     #: (untyped json) -> Array[Model::Error]

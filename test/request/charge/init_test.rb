@@ -27,7 +27,7 @@ class ChargeInitTest < Minitest::Test
     response = request.call.response
 
     assert_requested :post, "#{BASE_URL}/api/charges/init", body: '{"amount":"10.00"}'
-    assert_predicate response, :success?
+    assert_predicate response, :request_succeeded?
 
     charge = response.body #: as !nil
 

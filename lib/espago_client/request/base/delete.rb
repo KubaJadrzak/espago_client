@@ -6,7 +6,7 @@ module EspagoClient
     # @abstract
     class Base::Delete < Base
       RequestBody = type_member { { fixed: NilClass } }
-      ResponseBody = type_member
+      ResponseType = type_member { { upper: Response[T.untyped] } }
 
       #: (env: Env) -> void
       def initialize(env:)

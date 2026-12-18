@@ -5,15 +5,15 @@ module EspagoClient
   module Request
     class GetDccRates < Base::Get
       RequestBody = type_member { { fixed: NilClass } }
-      ResponseBody = type_member { { fixed: Model::DccRates } }
+      ResponseType = type_member { { fixed: Response[Model::DccRates] } }
 
       # @override
       #: -> String
       def path = 'api/dcc/rates'
 
       # @override
-      #: (String raw_body) -> Model::DccRates
-      def parse_body(raw_body) = Model::DccRates.parse(raw_body)
+      #: (Connection::Result result) -> Response[Model::DccRates]
+      def build_response(result) = Response[Model::DccRates].new(result, ->(raw_body) { Model::DccRates.parse(raw_body) })
     end
   end
 end

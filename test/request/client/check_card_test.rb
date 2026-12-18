@@ -27,8 +27,8 @@ class ClientCheckCardTest < Minitest::Test
 
     response = EspagoClient::Request::Client::CheckCard.new(env: build_env, client_id: 'cli_a34b-PyzXW01cV-D').call.response
 
-    assert_predicate response, :failure?
-    assert_equal ['access:denied'], response.errors.map(&:code)
+    assert_predicate response, :request_failed?
+    assert_equal ['access:denied'], response.api_errors.map(&:code)
   end
 
   def test_refuses_an_empty_client_id

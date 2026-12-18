@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+- **Breaking:** `Response#success?`, `#failure?`, `#uncertain?` and `#status` are now `#request_succeeded?`, `#request_failed?`, `#request_uncertain?` and `#http_status`, because a rejected payment was a `success?` too.
+- **Breaking:** `Response#errors` is now `#api_errors`, and `#error` is now `#http_error`. `#http_error` is also set after a 4xx, to `:client_error`, where `#error` was nil.
+- Responses have methods for what their request was about, such as `charge_executed?`, `refund_rejected?`, `client_created?` and `charge_not_found?`. The README lists them for each request. `BackRequest` has the `charge_` ones.
+- `Model::Charge#success?` is true for `executed`, `preauthorized`, `authorized`, `refunded`, `reversed` and `refund_executed`.
+- **Breaking:** `Model::Charge#pending?` is no longer true for `preauthorized` and `authorized`, and `#declined?` is now true for `refund_rejected`, so each state is in exactly one of `success?`, `pending?` and `declined?`.
+- `Model::Refund` has `executed?` and `rejected?`, and `Model::ConnectionTest` has `failed?`.
+- **Breaking:** a custom request class sets `ResponseType` instead of `ResponseBody`, and defines `build_response(result)` instead of `parse_body(raw_body)`.
+
 ## [0.7.0] - 2026-12-17
 
 - **Breaking:** the base classes live under `Request::Base`. Rename `Request::GetBase` to `Request::Base::Get`, `PostBase` to `Base::Post`, `PutBase` to `Base::Put` and `DeleteBase` to `Base::Delete`.

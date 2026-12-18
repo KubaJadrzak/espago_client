@@ -23,7 +23,7 @@ class RequestBaseTest < Minitest::Test
     end
 
     RequestBody = type_member { { fixed: Body } }
-    ResponseBody = type_member { { fixed: Charge } }
+    ResponseType = type_member { { fixed: EspagoClient::Response[Charge] } }
 
     def initialize(env:, &)
       super(env:, body: Body.build(&))
@@ -31,21 +31,25 @@ class RequestBaseTest < Minitest::Test
 
     def path = 'api/charges'
 
-    def parse_body(raw_body) = Charge.from_hash(EspagoClient::Json.parse_object(raw_body))
+    def build_response(result)
+      EspagoClient::Response[Charge].new(result, ->(raw_body) { Charge.from_hash(EspagoClient::Json.parse_object(raw_body)) })
+    end
   end
 
   class GetThing < EspagoClient::Request::Base::Get
     RequestBody = type_member { { fixed: NilClass } }
-    ResponseBody = type_member { { fixed: Charge } }
+    ResponseType = type_member { { fixed: EspagoClient::Response[Charge] } }
 
     def path = 'api/charges/pay_1'
 
-    def parse_body(raw_body) = Charge.from_hash(EspagoClient::Json.parse_object(raw_body))
+    def build_response(result)
+      EspagoClient::Response[Charge].new(result, ->(raw_body) { Charge.from_hash(EspagoClient::Json.parse_object(raw_body)) })
+    end
   end
 
   class UpdateThing < EspagoClient::Request::Base::Put
     RequestBody = type_member { { fixed: CreateThing::Body } }
-    ResponseBody = type_member { { fixed: NilClass } }
+    ResponseType = type_member { { fixed: EspagoClient::Response[NilClass] } }
 
     def initialize(env:, &)
       super(env:, body: CreateThing::Body.build(&))
@@ -53,12 +57,12 @@ class RequestBaseTest < Minitest::Test
 
     def path = 'api/things/thg_1'
 
-    def parse_body(_raw_body) = nil
+    def build_response(result) = EspagoClient::Response[NilClass].new(result, ->(_raw_body) {})
   end
 
   class DeleteThing < EspagoClient::Request::Base::Delete
     RequestBody = type_member { { fixed: NilClass } }
-    ResponseBody = type_member { { fixed: NilClass } }
+    ResponseType = type_member { { fixed: EspagoClient::Response[NilClass] } }
 
     def initialize(env:, client_id:)
       @client_id = client_id
@@ -67,7 +71,7 @@ class RequestBaseTest < Minitest::Test
 
     def path = "api/clients/#{@client_id}"
 
-    def parse_body(_raw_body) = nil
+    def build_response(result) = EspagoClient::Response[NilClass].new(result, ->(_raw_body) {})
   end
 
   def setup
@@ -100,7 +104,7 @@ class RequestBaseTest < Minitest::Test
 
     response = request.response
 
-    assert_predicate response, :success?
+    assert_predicate response, :request_succeeded?
 
     charge = response.body #: as !nil
 
@@ -146,24 +150,24 @@ class RequestBaseTest < Minitest::Test
     assert_requested :post, "#{BASE_URL}/api/charges", times: 1
   end
 
-  def test_call_returns_failure_for_espago_errors
+  def test_call_reports_a_failed_request_for_espago_errors
     stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 422, body: '{"errors":[{"code":"amount:invalid","param":"amount"}]}')
 
     response = create_thing.call.response
 
-    assert_predicate response, :failure?
-    assert_equal ['amount'], response.errors.map(&:param)
+    assert_predicate response, :request_failed?
+    assert_equal ['amount'], response.api_errors.map(&:param)
   end
 
-  def test_call_returns_uncertain_for_transport_errors
+  def test_call_reports_an_uncertain_request_for_transport_errors
     stub_request(:post, "#{BASE_URL}/api/charges").to_raise(Net::ReadTimeout)
 
     request = create_thing.call
     response = request.response
 
     assert_predicate request, :response?
-    assert_predicate response, :uncertain?
-    assert_equal :timeout, response.error
+    assert_predicate response, :request_uncertain?
+    assert_equal :timeout, response.http_error
   end
 
   def test_get_request_sends_no_body
@@ -184,7 +188,7 @@ class RequestBaseTest < Minitest::Test
     response = request.call.response
 
     assert_requested :put, "#{BASE_URL}/api/things/thg_1", body: '{"description":"Plan update"}'
-    assert_predicate response, :success?
+    assert_predicate response, :request_succeeded?
   end
 
   def test_bodyless_request_uses_path_params_and_sends_no_body
@@ -193,7 +197,7 @@ class RequestBaseTest < Minitest::Test
     response = DeleteThing.new(env: @env, client_id: 'cli_1').call.response
 
     assert_requested(:delete, "#{BASE_URL}/api/clients/cli_1") { |request| request.body.nil? || request.body.empty? }
-    assert_predicate response, :success?
+    assert_predicate response, :request_succeeded?
     assert_nil response.body
   end
 end

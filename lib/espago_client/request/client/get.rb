@@ -7,7 +7,7 @@ module EspagoClient
       # GET /api/clients/:id
       class Get < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
-        ResponseBody = type_member { { fixed: Model::Client } }
+        ResponseType = type_member { { fixed: Response::Client } }
 
         #: (env: Env, client_id: String) -> void
         def initialize(env:, client_id:)
@@ -20,8 +20,8 @@ module EspagoClient
         def path = "api/clients/#{@client_id}"
 
         # @override
-        #: (String raw_body) -> Model::Client
-        def parse_body(raw_body) = Model::Client.parse(raw_body)
+        #: (Connection::Result result) -> Response::Client
+        def build_response(result) = Response::Client.new(result)
       end
     end
   end

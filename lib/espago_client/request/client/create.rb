@@ -16,8 +16,15 @@ module EspagoClient
           attribute :network_token, Model::NetworkTokenData, doc: 'Network token to store in place of a card.'
         end
 
+        class Response < EspagoClient::Response::Client
+          Body = type_member { { fixed: Model::Client } }
+
+          #: -> bool
+          def client_created? = request_succeeded?
+        end
+
         RequestBody = type_member { { fixed: Body } }
-        ResponseBody = type_member { { fixed: Model::Client } }
+        ResponseType = type_member { { fixed: Response } }
 
         #: (env: Env) { (Body) -> void } -> void
         def initialize(env:, &)
@@ -29,8 +36,8 @@ module EspagoClient
         def path = 'api/clients'
 
         # @override
-        #: (String raw_body) -> Model::Client
-        def parse_body(raw_body) = Model::Client.parse(raw_body)
+        #: (Connection::Result result) -> Response
+        def build_response(result) = Response.new(result)
       end
     end
   end

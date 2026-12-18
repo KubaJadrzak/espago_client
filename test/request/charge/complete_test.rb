@@ -38,8 +38,8 @@ class ChargeCompleteTest < Minitest::Test
 
     response = EspagoClient::Request::Charge::Complete.new(env: build_env, charge_id: 'pay_a34Fn1n-QbuN1KYO').call.response
 
-    assert_predicate response, :failure?
-    assert_equal ['charge:not_completable'], response.errors.map(&:code)
+    assert_predicate response, :request_failed?
+    assert_equal ['charge:not_completable'], response.api_errors.map(&:code)
   end
 
   def test_refuses_an_empty_charge_id

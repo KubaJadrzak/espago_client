@@ -27,7 +27,7 @@ class TokenCheckCardTest < Minitest::Test
 
     response = EspagoClient::Request::Token::CheckCard.new(env: build_env, token_id: 'cc_a341MGIBeIsycJLBI').call.response
 
-    assert_equal ['access:denied'], response.errors.map(&:code)
+    assert_equal ['access:denied'], response.api_errors.map(&:code)
   end
 
   def test_refuses_an_empty_token_id

@@ -13,7 +13,7 @@ class ChargeGetTest < Minitest::Test
     response = request.call.response
 
     assert_nil request.body
-    assert_predicate response, :success?
+    assert_predicate response, :request_succeeded?
 
     charge = response.body #: as !nil
 

@@ -6,8 +6,18 @@ module EspagoClient
     module Token
       # Fills card_type, country, currency and bank of the token's card. Espago enables it per merchant account and answers 403 otherwise.
       class CheckCard < Base::Post
+        class Response < EspagoClient::Response
+          Body = type_member { { fixed: Model::Token } }
+
+          #: (Connection::Result result) -> void
+          def initialize(result) = super(result, ->(raw_body) { Model::Token.parse(raw_body) })
+
+          #: -> bool
+          def card_checked? = request_succeeded?
+        end
+
         RequestBody = type_member { { fixed: NilClass } }
-        ResponseBody = type_member { { fixed: Model::Token } }
+        ResponseType = type_member { { fixed: Response } }
 
         #: (env: Env, token_id: String) -> void
         def initialize(env:, token_id:)
@@ -20,8 +30,8 @@ module EspagoClient
         def path = "api/tokens/#{@token_id}/check_type"
 
         # @override
-        #: (String raw_body) -> Model::Token
-        def parse_body(raw_body) = Model::Token.parse(raw_body)
+        #: (Connection::Result result) -> Response
+        def build_response(result) = Response.new(result)
       end
     end
   end

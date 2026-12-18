@@ -6,7 +6,7 @@ module EspagoClient
     # @abstract
     class Base::Put < Base
       RequestBody = type_member { { upper: T.nilable(Shale::Mapper) } }
-      ResponseBody = type_member
+      ResponseType = type_member { { upper: Response[T.untyped] } }
 
       # @override
       #: -> Symbol

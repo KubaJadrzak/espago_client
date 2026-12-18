@@ -26,7 +26,7 @@ class TestConnectionTest < Minitest::Test
     response = EspagoClient::Request::TestConnection.new(env: build_env).call.response
     result = response.body #: as !nil
 
-    assert_predicate response, :success?
+    assert_predicate response, :request_succeeded?
     refute_predicate result, :passed?
     assert_equal([['Access denied', 'Wrong app_id or password.']], (result.warnings || []).map { |warning| [warning.title, warning.message] })
   end

@@ -7,7 +7,7 @@ module EspagoClient
       # DELETE /api/charges/:id, which reverses an unsettled charge in full.
       class Reverse < Base::Delete
         RequestBody = type_member { { fixed: NilClass } }
-        ResponseBody = type_member { { fixed: Model::Charge } }
+        ResponseType = type_member { { fixed: Response::Charge } }
 
         #: (env: Env, charge_id: String) -> void
         def initialize(env:, charge_id:)
@@ -20,8 +20,8 @@ module EspagoClient
         def path = "api/charges/#{@charge_id}"
 
         # @override
-        #: (String raw_body) -> Model::Charge
-        def parse_body(raw_body) = Model::Charge.parse(raw_body)
+        #: (Connection::Result result) -> Response::Charge
+        def build_response(result) = Response::Charge.new(result)
       end
     end
   end
