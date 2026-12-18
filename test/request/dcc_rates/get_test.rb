@@ -3,13 +3,13 @@
 
 require 'test_helper'
 
-class GetDccRatesTest < Minitest::Test
+class DccRatesGetTest < Minitest::Test
   include TestSupport
 
   def test_gets_the_rates
     stub_request(:get, "#{BASE_URL}/api/dcc/rates").to_return(status: 200, body: fixture('dcc_rates'))
 
-    request = EspagoClient::Request::GetDccRates.new(env: build_env)
+    request = EspagoClient::Request::DccRates::Get.new(env: build_env)
     rates = request.call.response.body #: as !nil
 
     assert_nil request.body

@@ -185,12 +185,12 @@ class EspagoClient::Model::Charge
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def issuer_response_code=(value); end
 
-    # The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.
+    # The latest refund, in the answer to Request::Charge::Refund or Request::Refund::CreateWithoutCharge.
     sig { params(block: NilClass).returns(T.nilable(EspagoClient::Model::Refund)) }
     sig { params(block: T.proc.params(arg0: EspagoClient::Model::Refund).void).returns(EspagoClient::Model::Refund) }
     def last_refund(&block); end
 
-    # The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.
+    # The latest refund, in the answer to Request::Charge::Refund or Request::Refund::CreateWithoutCharge.
     sig { params(value: T.nilable(EspagoClient::Model::Refund)).returns(T.nilable(EspagoClient::Model::Refund)) }
     def last_refund=(value); end
 
@@ -229,7 +229,7 @@ class EspagoClient::Model::Charge
     def memo_eisop_token(&block); end
 
     # Version of `last_refund` that memoizes the previous object if it was already present.
-    # The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.
+    # The latest refund, in the answer to Request::Charge::Refund or Request::Refund::CreateWithoutCharge.
     sig { params(block: T.proc.params(arg0: EspagoClient::Model::Refund).void).returns(EspagoClient::Model::Refund) }
     def memo_last_refund(&block); end
 

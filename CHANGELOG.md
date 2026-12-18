@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+- **Breaking:** `Request::Refund::Create` is now `Request::Refund::CreateWithoutCharge`, because it sends money with no charge behind it. To refund a charge, use `Request::Charge::Refund`.
+- **Breaking:** `Request::GetDccRates` is now `Request::DccRates::Get`.
+
 ## [0.8.0] - 2026-12-18
 
 - **Breaking:** `Response#success?`, `#failure?`, `#uncertain?` and `#status` are now `#request_succeeded?`, `#request_failed?`, `#request_uncertain?` and `#http_status`, because a rejected payment was a `success?` too.

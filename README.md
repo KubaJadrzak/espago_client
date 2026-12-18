@@ -80,7 +80,7 @@ With `complete: false`, ask `charge_preauthorized?` first: the money is reserved
 | `Request::Refund::Get` | `GET /api/charges/:charge_id/refunds/:id` | `Model::Refund` |
 | `Request::Refund::GetByExternalId` | `GET /api/charges/:charge_id/refunds/external_id/:external_id` | `Model::Refund` |
 | `Request::Refund::List` | `GET /api/charges/:charge_id/refunds` | `Model::RefundList` |
-| `Request::Refund::Create` | `POST /api/refunds` | `Model::Charge` with `last_refund` |
+| `Request::Refund::CreateWithoutCharge` | `POST /api/refunds` | `Model::Charge` with `last_refund` |
 | `Request::Client::Create` | `POST /api/clients` | `Model::Client` |
 | `Request::Client::Update` | `PUT /api/clients/:id` | `Model::Client` |
 | `Request::Client::Get` | `GET /api/clients/:id` | `Model::Client` |
@@ -90,7 +90,7 @@ With `complete: false`, ask `charge_preauthorized?` first: the money is reserved
 | `Request::Client::CreateCardPage` | `POST /api/clients/card_page` | `Model::ClientCardPage` |
 | `Request::Client::Delete` | `DELETE /api/clients/:id` | none |
 | `Request::Token::CheckCard` | `POST /api/tokens/:id/check_type` | `Model::Token` |
-| `Request::GetDccRates` | `GET /api/dcc/rates` | `Model::DccRates` |
+| `Request::DccRates::Get` | `GET /api/dcc/rates` | `Model::DccRates` |
 | `Request::TestConnection` | `POST /api/test` | `Model::ConnectionTest` |
 
 Requests for an existing object take its id:
@@ -134,7 +134,7 @@ On top of these, each response has methods for what its request was about:
 | --- | --- |
 | `Charge::*`, except `Refund` and `List` | `charge_<state>?` for every state, `charge_success?`, `charge_pending?`, `charge_declined?`, `charge_not_found?` |
 | `Charge::Refund` | `refund_executed?`, `refund_rejected?`, `charge_not_found?` |
-| `Refund::Create` | `refund_executed?`, `refund_rejected?` |
+| `Refund::CreateWithoutCharge` | `refund_executed?`, `refund_rejected?` |
 | `Refund::Get`, `Refund::GetByExternalId` | `refund_executed?`, `refund_rejected?`, `refund_not_found?` |
 | `Client::Create` | `client_created?`, `card_authorized?`, `card_authorization_failed?` |
 | `Client::Update` | `client_updated?`, `card_authorized?`, `card_authorization_failed?`, `client_not_found?` |
@@ -151,7 +151,7 @@ All of them are false when the response has no body, except the `_not_found?` on
 
 ### Raw card data
 
-The `card` of `Charge::Create`, `Charge::Init`, `Charge::RegisterSecureWebPage`, `Refund::Create`, `Client::Create` and `Client::Update` takes a card token (`cc_…`), as most merchants send it. A PCI DSS certified merchant may send the card itself as a `Model::CardData` instead:
+The `card` of `Charge::Create`, `Charge::Init`, `Charge::RegisterSecureWebPage`, `Refund::CreateWithoutCharge`, `Client::Create` and `Client::Update` takes a card token (`cc_…`), as most merchants send it. A PCI DSS certified merchant may send the card itself as a `Model::CardData` instead:
 
 ```ruby
 EspagoClient::Request::Client::Create.new(env:) do |b|

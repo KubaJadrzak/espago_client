@@ -26,7 +26,7 @@ class CardDataTest < Minitest::Test
   end
 
   def test_a_body_holding_the_card_does_not_show_it_when_inspected
-    body = EspagoClient::Request::Refund::Create::Body.new(card:)
+    body = EspagoClient::Request::Refund::CreateWithoutCharge::Body.new(card:)
 
     refute_includes body.inspect, '4012000000020006'
     refute_includes body.inspect, '987'

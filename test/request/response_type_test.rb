@@ -26,7 +26,7 @@ class RequestResponseTypeTest < Minitest::Test
       Request::Charge::Reverse.new(**charge)                                  => Response::Charge,
       Request::Charge::Refund.new(**charge)                                   => Response::ChargeRefund,
       Request::Charge::List.new(env:)                                         => Response,
-      Request::Refund::Create.new(env:, &fill)                                => Response::ChargeRefund,
+      Request::Refund::CreateWithoutCharge.new(env:, &fill)                   => Response::ChargeRefund,
       Request::Refund::Get.new(**charge, refund_id: 'rfd_1')                  => Response::Refund,
       Request::Refund::GetByExternalId.new(**charge, external_id: 'refund_1') => Response::Refund,
       Request::Refund::List.new(**charge)                                     => Response,
@@ -39,7 +39,7 @@ class RequestResponseTypeTest < Minitest::Test
       Request::Client::Delete.new(**client)                                   => Request::Client::Delete::Response,
       Request::Client::List.new(env:)                                         => Response,
       Request::Token::CheckCard.new(env:, token_id: 'cc_1')                   => Request::Token::CheckCard::Response,
-      Request::GetDccRates.new(env:)                                          => Response,
+      Request::DccRates::Get.new(env:)                                        => Response,
       Request::TestConnection.new(env:)                                       => Request::TestConnection::Response,
     }
   end

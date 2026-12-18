@@ -79,7 +79,7 @@ module EspagoClient
       attribute :multicurrency_indicator, Shale::Type::String
       attribute :dcc_decision_information, DccDecisionInformation
       attribute :eisop_token, EisopToken
-      attribute :last_refund, Refund, doc: 'The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.'
+      attribute :last_refund, Refund, doc: 'The latest refund, in the answer to Request::Charge::Refund or Request::Refund::CreateWithoutCharge.'
 
       # Espago names the field refunded_amount in a refund's reply, but refund_amount in Charge::Get and Charge::List.
       hash_mapping.map('refund_amount', to: :refunded_amount)
