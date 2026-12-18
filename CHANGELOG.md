@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-18
+
 - **Breaking:** `Response#success?`, `#failure?`, `#uncertain?` and `#status` are now `#request_succeeded?`, `#request_failed?`, `#request_uncertain?` and `#http_status`, because a rejected payment was a `success?` too.
 - **Breaking:** `Response#errors` is now `#api_errors`, and `#error` is now `#http_error`. `#http_error` is also set after a 4xx, to `:client_error`, where `#error` was nil.
 - Responses have methods for what their request was about, such as `charge_executed?`, `refund_rejected?`, `client_created?` and `charge_not_found?`. The README lists them for each request. `BackRequest` has the `charge_` ones.
