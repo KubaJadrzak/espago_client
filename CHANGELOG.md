@@ -5,6 +5,7 @@
 - Responses have methods for what their request was about, such as `charge_executed?`, `refund_rejected?`, `client_created?` and `charge_not_found?`. The README lists them for each request. `BackRequest` has the `charge_` ones.
 - `Model::Charge#success?` is true for `executed`, `preauthorized`, `authorized`, `refunded`, `reversed` and `refund_executed`.
 - **Breaking:** `Model::Charge#pending?` is no longer true for `preauthorized` and `authorized`, and `#declined?` is now true for `refund_rejected`, so each state is in exactly one of `success?`, `pending?` and `declined?`.
+- Fixed: `Model::Charge#refunded_amount` was always nil in `Charge::Get` and `Charge::List`, where Espago names the field `refund_amount`.
 - `Model::Refund` has `executed?` and `rejected?`, and `Model::ConnectionTest` has `failed?`.
 - **Breaking:** a custom request class sets `ResponseType` instead of `ResponseBody`, and defines `build_response(result)` instead of `parse_body(raw_body)`.
 

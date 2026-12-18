@@ -46,6 +46,20 @@ class ChargeTest < Minitest::Test
     assert_equal BigDecimal('39.99'), Charge.parse(fixture('charge_refunded')).refunded_amount
   end
 
+  def test_reads_the_refunded_amount_under_both_names
+    raw_body = fixture('charge_get_refunded')
+
+    assert_includes raw_body, '"refund_amount"'
+    assert_equal BigDecimal('4.00'), Charge.parse(raw_body).refunded_amount
+    assert_equal BigDecimal('1.00'), Charge.parse(fixture('charge_refunded_partially')).refunded_amount
+  end
+
+  def test_reads_the_refunded_amount_of_a_listed_charge
+    list = EspagoClient::Model::ChargeList.parse(%({"count":1,"charges":[#{fixture('charge_get_refunded')}]}))
+
+    assert_equal([BigDecimal('4.00')], (list.charges || []).map(&:refunded_amount))
+  end
+
   def test_parses_dcc_decision_information
     charge = Charge.parse(<<~JSON)
       {"id":"pay_1","state":"dcc_decision","dcc_decision_information":{"cardholder_currency_name":"HKD","cardholder_amount":"80.47","conversion_rate":"7.8455","mark_up_percentage":"3.5","redirect_url":"https://sandbox.espago.com/dcc/pay_1"}}

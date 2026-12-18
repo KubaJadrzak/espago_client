@@ -81,6 +81,9 @@ module EspagoClient
       attribute :eisop_token, EisopToken
       attribute :last_refund, Refund, doc: 'The latest refund, in the answer to Request::Charge::Refund or Request::Refund::Create.'
 
+      # Espago names the field refunded_amount in a refund's reply, but refund_amount in Charge::Get and Charge::List.
+      hash_mapping.map('refund_amount', to: :refunded_amount)
+
       # The last operation on the charge went through, so it is also true for a preauthorized, refunded or reversed charge.
       #: -> bool
       def success? = SUCCESS_STATES.include?(state)
