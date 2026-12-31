@@ -8,6 +8,60 @@
 class EspagoClient::Model::Charge
   include ShaleAttributeMethods
 
+  sig { returns(T::Boolean) }
+  def authorized?; end
+
+  sig { returns(T::Boolean) }
+  def blik_decision?; end
+
+  sig { returns(T::Boolean) }
+  def blik_redirected?; end
+
+  sig { returns(T::Boolean) }
+  def dcc_decision?; end
+
+  sig { returns(T::Boolean) }
+  def discarded?; end
+
+  sig { returns(T::Boolean) }
+  def executed?; end
+
+  sig { returns(T::Boolean) }
+  def failed?; end
+
+  sig { returns(T::Boolean) }
+  def new?; end
+
+  sig { returns(T::Boolean) }
+  def preauthorized?; end
+
+  sig { returns(T::Boolean) }
+  def refund_executed?; end
+
+  sig { returns(T::Boolean) }
+  def refund_rejected?; end
+
+  sig { returns(T::Boolean) }
+  def refunded?; end
+
+  sig { returns(T::Boolean) }
+  def rejected?; end
+
+  sig { returns(T::Boolean) }
+  def resigned?; end
+
+  sig { returns(T::Boolean) }
+  def reversed?; end
+
+  sig { returns(T::Boolean) }
+  def tds2_challenge?; end
+
+  sig { returns(T::Boolean) }
+  def tds_redirected?; end
+
+  sig { returns(T::Boolean) }
+  def transfer_redirected?; end
+
   module ShaleAttributeMethods
     sig { returns(T.nilable(::BigDecimal)) }
     def amount; end

@@ -39,6 +39,13 @@ module EspagoClient
 
       DECLINED_STATES = %w[rejected failed resigned discarded refund_rejected].freeze #: Array[String]
 
+      STATES.each do |name|
+        define_method(:"#{name}?") do
+          #: self as Charge
+          state == name
+        end
+      end
+
       attribute :id, Shale::Type::String
       attribute :description, Shale::Type::String
       attribute :channel, Shale::Type::String
@@ -72,60 +79,6 @@ module EspagoClient
 
       # Espago names the field refunded_amount in a refund's reply, but refund_amount in Charge::Get and Charge::List.
       hash_mapping.map('refund_amount', to: :refunded_amount)
-
-      #: -> bool
-      def executed? = state == 'executed'
-
-      #: -> bool
-      def new? = state == 'new'
-
-      #: -> bool
-      def preauthorized? = state == 'preauthorized'
-
-      #: -> bool
-      def authorized? = state == 'authorized'
-
-      #: -> bool
-      def tds2_challenge? = state == 'tds2_challenge'
-
-      #: -> bool
-      def tds_redirected? = state == 'tds_redirected'
-
-      #: -> bool
-      def dcc_decision? = state == 'dcc_decision'
-
-      #: -> bool
-      def blik_decision? = state == 'blik_decision'
-
-      #: -> bool
-      def blik_redirected? = state == 'blik_redirected'
-
-      #: -> bool
-      def transfer_redirected? = state == 'transfer_redirected'
-
-      #: -> bool
-      def rejected? = state == 'rejected'
-
-      #: -> bool
-      def failed? = state == 'failed'
-
-      #: -> bool
-      def resigned? = state == 'resigned'
-
-      #: -> bool
-      def discarded? = state == 'discarded'
-
-      #: -> bool
-      def reversed? = state == 'reversed'
-
-      #: -> bool
-      def refunded? = state == 'refunded'
-
-      #: -> bool
-      def refund_executed? = state == 'refund_executed'
-
-      #: -> bool
-      def refund_rejected? = state == 'refund_rejected'
 
       #: -> bool
       def success? = SUCCESS_STATES.include?(state)
