@@ -5,7 +5,7 @@ module EspagoClient
   module Sandbox
     class CardToken < Token
       SANDBOX_URL = 'https://sandbox.espago.com'
-      ACCEPT = 'application/vnd.espago.v3+json'
+      ACCEPT = Connection::ACCEPT
 
       CARD_NUMBER = '4012000000020006'
 

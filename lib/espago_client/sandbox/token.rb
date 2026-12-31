@@ -70,7 +70,7 @@ module EspagoClient
       #: -> Faraday::Connection
       def connection
         Faraday.new(
-          headers: { **headers, 'User-Agent' => "espago_client/#{VERSION}" },
+          headers: { **headers, 'User-Agent' => Connection::USER_AGENT },
           request: { open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT },
         ) do |builder|
           builder.adapter :net_http
