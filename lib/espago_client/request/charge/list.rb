@@ -4,7 +4,7 @@
 module EspagoClient
   module Request
     module Charge
-      class List < Base::Get
+      class List < Base::List
         class Response < EspagoClient::Response
           Body = type_member { { fixed: Model::ChargeList } }
 
@@ -20,10 +20,8 @@ module EspagoClient
 
         #: (env: Env, ?page: Integer?, ?per: Integer?, ?client: String?) -> void
         def initialize(env:, page: nil, per: nil, client: nil)
-          @page = page
-          @per = per
-          @client = client
-          super(env:)
+          @client = client #: String?
+          super(env:, page:, per:)
         end
 
         # @override
@@ -32,7 +30,7 @@ module EspagoClient
 
         # @override
         #: -> Hash[Symbol, String | Integer]
-        def query = { page: @page, per: @per, client: @client }.compact
+        def query = { **super, client: @client }.compact
 
         # @override
         #: (Connection::Result result) -> Response

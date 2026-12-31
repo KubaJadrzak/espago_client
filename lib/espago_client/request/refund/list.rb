@@ -4,7 +4,7 @@
 module EspagoClient
   module Request
     module Refund
-      class List < Base::Get
+      class List < Base::List
         class Response < EspagoClient::Response
           Body = type_member { { fixed: Model::RefundList } }
 
@@ -21,18 +21,12 @@ module EspagoClient
         #: (env: Env, charge_id: String, ?page: Integer?, ?per: Integer?) -> void
         def initialize(env:, charge_id:, page: nil, per: nil)
           @charge_id = path_segment(:charge_id, charge_id) #: String
-          @page = page
-          @per = per
-          super(env:)
+          super(env:, page:, per:)
         end
 
         # @override
         #: -> String
         def path = "api/charges/#{@charge_id}/refunds"
-
-        # @override
-        #: -> Hash[Symbol, String | Integer]
-        def query = { page: @page, per: @per }.compact
 
         # @override
         #: (Connection::Result result) -> Response

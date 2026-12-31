@@ -4,7 +4,7 @@
 module EspagoClient
   module Request
     module Client
-      class List < Base::Get
+      class List < Base::List
         class Response < EspagoClient::Response
           Body = type_member { { fixed: Model::ClientList } }
 
@@ -18,20 +18,9 @@ module EspagoClient
         RequestBody = type_member { { fixed: NilClass } }
         ResponseType = type_member { { fixed: Response } }
 
-        #: (env: Env, ?page: Integer?, ?per: Integer?) -> void
-        def initialize(env:, page: nil, per: nil)
-          @page = page
-          @per = per
-          super(env:)
-        end
-
         # @override
         #: -> String
         def path = 'api/clients'
-
-        # @override
-        #: -> Hash[Symbol, String | Integer]
-        def query = { page: @page, per: @per }.compact
 
         # @override
         #: (Connection::Result result) -> Response
