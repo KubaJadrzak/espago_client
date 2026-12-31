@@ -104,6 +104,13 @@ class WalletTokenTest < Minitest::Test
     assert_raises(WalletTokenError) { GooglePayToken.new(env: build_env, scenario: :elavon_pan_only) }
   end
 
+  def test_raises_when_the_generators_token_is_not_a_string
+    stub_request(:post, GOOGLE_PAY_URL).to_return(status: 201, body: '{"json":{"data":"tzTcTcG1Vb9ZX"}}')
+
+    error = assert_raises(WalletTokenError) { GooglePayToken.new(env: build_env, scenario: :elavon_pan_only) }
+    assert_equal 'the wallet token generator answered without a token', error.message
+  end
+
   def test_raises_when_the_generator_answers_with_malformed_json
     stub_request(:post, GOOGLE_PAY_URL).to_return(status: 201, body: '<html>')
 

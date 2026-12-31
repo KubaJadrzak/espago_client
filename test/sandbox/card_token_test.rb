@@ -50,7 +50,7 @@ class CardTokenTest < Minitest::Test
     stub_request(:post, URL).to_return(status: 401, body: '{"error":"Invalid authentication credentials."}')
 
     error = assert_raises(CardTokenError) { CardToken.new(public_key: 'pk_wrong') }
-    assert_equal 'the sandbox answered 401 to the card token request', error.message
+    assert_equal 'the sandbox answered 401', error.message
   end
 
   def test_raises_when_the_sandbox_answers_with_malformed_json
