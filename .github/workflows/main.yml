@@ -38,5 +38,8 @@ jobs:
       - name: Run Sorbet
         run: bundle exec srb tc
 
+      - name: Check that the RBI files are up to date
+        run: bundle exec tapioca dsl --outdir=rbi --verify
+
       - name: Run Minitest
         run: bundle exec rake test
