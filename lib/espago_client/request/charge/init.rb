@@ -4,9 +4,8 @@
 module EspagoClient
   module Request
     module Charge
-      # POST /api/charges/init, which starts an iFrame 3.0 payment and returns its payment_token.
       class Init < Base::Post
-        # Takes the charge parameters, with cof limited to storing.
+        # Espago takes only storing as cof here.
         class Body < Create::Body
           attribute :payment_methods, Model::PaymentMethods, doc: 'Methods to offer, each with its channel. Replaces channel.'
         end

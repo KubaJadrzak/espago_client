@@ -3,12 +3,8 @@
 
 module EspagoClient
   module Model
-    # A one-time card token (cc_...).
-    class Token < Shale::Mapper
-      include Shale::Builder
-      extend Parsing
-
-      attribute :id, Shale::Type::String
+    class Token < Base
+      attribute :id, Shale::Type::String, doc: 'One-time card token (cc_...).'
       attribute :created_at, Type::EpochTime
       attribute :used, Shale::Type::Boolean
       attribute :card, Card

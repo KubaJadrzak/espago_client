@@ -3,9 +3,7 @@
 
 module EspagoClient
   module Model
-    class DccDecisionInformation < Shale::Mapper
-      include Shale::Builder
-
+    class DccDecisionInformation < Base
       attribute :cardholder_currency_name, Shale::Type::String, doc: 'ISO 4217 code of the card currency.'
       attribute :cardholder_amount, Type::Amount, doc: 'Amount in the card currency.'
       attribute :conversion_rate, Shale::Type::String

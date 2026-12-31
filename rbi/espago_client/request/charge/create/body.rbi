@@ -19,11 +19,11 @@ class EspagoClient::Request::Charge::Create::Body
     end
     def amount=(value); end
 
-    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    # Apple Pay token, Base64-encoded, or its decrypted payload from a PCI DSS certified merchant.
     sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def apple_pay; end
 
-    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    # Apple Pay token, Base64-encoded, or its decrypted payload from a PCI DSS certified merchant.
     sig do
       params(
         value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))
@@ -129,11 +129,11 @@ class EspagoClient::Request::Charge::Create::Body
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def external_id=(value); end
 
-    # Google Pay token, Base64-encoded, or its decrypted payload.
+    # Google Pay token, Base64-encoded, or its decrypted payload from a PCI DSS certified merchant.
     sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def google_pay; end
 
-    # Google Pay token, Base64-encoded, or its decrypted payload.
+    # Google Pay token, Base64-encoded, or its decrypted payload from a PCI DSS certified merchant.
     sig do
       params(
         value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))

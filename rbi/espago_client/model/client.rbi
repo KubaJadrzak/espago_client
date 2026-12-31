@@ -34,6 +34,7 @@ class EspagoClient::Model::Client
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def description=(value); end
 
+    # Elavon EISOP token stored in place of a card.
     sig { params(block: NilClass).returns(T.nilable(EspagoClient::Model::EisopToken)) }
     sig do
       params(
@@ -42,6 +43,7 @@ class EspagoClient::Model::Client
     end
     def eisop_token(&block); end
 
+    # Elavon EISOP token stored in place of a card.
     sig do
       params(
         value: T.nilable(EspagoClient::Model::EisopToken)
@@ -66,6 +68,7 @@ class EspagoClient::Model::Client
     def memo_card(&block); end
 
     # Version of `eisop_token` that memoizes the previous object if it was already present.
+    # Elavon EISOP token stored in place of a card.
     sig do
       params(
         block: T.proc.params(arg0: EspagoClient::Model::EisopToken).void
@@ -74,6 +77,7 @@ class EspagoClient::Model::Client
     def memo_eisop_token(&block); end
 
     # Version of `network_token` that memoizes the previous object if it was already present.
+    # Card scheme token stored in place of a card.
     sig do
       params(
         block: T.proc.params(arg0: EspagoClient::Model::NetworkToken).void
@@ -82,6 +86,7 @@ class EspagoClient::Model::Client
     def memo_network_token(&block); end
 
     # Version of `sca_payment` that memoizes the previous object if it was already present.
+    # Payments whose strong customer authentication covers the client's later charges.
     sig do
       params(
         block: T.proc.params(arg0: EspagoClient::Model::ScaPayment).void
@@ -89,6 +94,7 @@ class EspagoClient::Model::Client
     end
     def memo_sca_payment(&block); end
 
+    # Card scheme token stored in place of a card.
     sig { params(block: NilClass).returns(T.nilable(EspagoClient::Model::NetworkToken)) }
     sig do
       params(
@@ -97,6 +103,7 @@ class EspagoClient::Model::Client
     end
     def network_token(&block); end
 
+    # Card scheme token stored in place of a card.
     sig do
       params(
         value: T.nilable(EspagoClient::Model::NetworkToken)
@@ -104,6 +111,7 @@ class EspagoClient::Model::Client
     end
     def network_token=(value); end
 
+    # Payments whose strong customer authentication covers the client's later charges.
     sig { params(block: NilClass).returns(T.nilable(T::Array[EspagoClient::Model::ScaPayment])) }
     sig do
       params(
@@ -112,6 +120,7 @@ class EspagoClient::Model::Client
     end
     def sca_payment(&block); end
 
+    # Payments whose strong customer authentication covers the client's later charges.
     sig do
       params(
         value: T.nilable(T::Array[EspagoClient::Model::ScaPayment])

@@ -4,19 +4,22 @@
 module EspagoClient
   module Request
     module Client
-      # DELETE /api/clients/:id. Espago answers 204, so the response body is always nil.
       class Delete < Base::Delete
         class Response < EspagoClient::Response
           Body = type_member { { fixed: NilClass } }
-
-          #: (Connection::Result result) -> void
-          def initialize(result) = super(result, ->(_raw_body) {})
 
           #: -> bool
           def client_deleted? = request_succeeded?
 
           #: -> bool
           def client_not_found? = not_found?
+
+          private
+
+          # Espago answers 204 with an empty body.
+          # @override
+          #: (String _raw_body) -> nil
+          def parse_body(_raw_body) = nil
         end
 
         RequestBody = type_member { { fixed: NilClass } }

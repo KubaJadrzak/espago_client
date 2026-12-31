@@ -3,9 +3,7 @@
 
 module EspagoClient
   module Model
-    class PaymentMethod < Shale::Mapper
-      include Shale::Builder
-
+    class PaymentMethod < Base
       attribute :channel, Shale::Type::String, doc: 'Payment channel for this method, such as elavon_cc or p24_blik.'
     end
   end

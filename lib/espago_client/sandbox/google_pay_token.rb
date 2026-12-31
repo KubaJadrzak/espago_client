@@ -19,10 +19,22 @@ module EspagoClient
         six_pan_only:                     PAN_ONLY,
       }.freeze #: Hash[Symbol, Hash[Symbol, untyped]]
 
+      class Body < WalletToken::Body
+        attribute :gateway_merchant_id, Shale::Type::String, doc: 'App id of the merchant account.'
+      end
+
+      Answer = type_member { { fixed: EncryptedToken } }
+
       #: (env: Env, scenario: Symbol) -> void
       def initialize(env:, scenario:)
-        super('api/google_pay_token', { **preset(SCENARIOS, scenario), gateway_merchant_id: env.app_id })
+        super(Body.new(**preset(SCENARIOS, scenario), expiration_year:, gateway_merchant_id: env.app_id).to_json)
       end
+
+      private
+
+      # @override
+      #: -> String
+      def url = "#{GENERATOR_URL}/api/google_pay_token"
     end
   end
 end

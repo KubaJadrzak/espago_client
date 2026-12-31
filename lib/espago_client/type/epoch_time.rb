@@ -3,15 +3,17 @@
 
 module EspagoClient
   module Type
-    # A point in time: a Time in Ruby, integer Unix seconds in JSON.
-    class EpochTime < Shale::Type::Value
+    class EpochTime < Base
       class << self
+        # @override
         #: -> T::Types::Base
         def return_type = T::Utils.coerce(T.nilable(Time))
 
+        # @override
         #: -> T::Types::Base
         def setter_type = T::Utils.coerce(T.nilable(T.any(Time, Integer)))
 
+        # @override
         #: (untyped value) -> Time?
         def cast(value)
           case value
@@ -21,20 +23,9 @@ module EspagoClient
           end
         end
 
-        #: (untyped value, **untyped) -> Time?
-        def of_json(value, **) = parse(value)
-
-        #: (untyped value, **untyped) -> Time?
-        def of_hash(value, **) = parse(value)
-
-        #: (Time value, **untyped) -> Integer
-        def as_json(value, **) = value.to_i
-
-        #: (Time value, **untyped) -> Integer
-        def as_hash(value, **) = value.to_i
-
         private
 
+        # @override
         #: (untyped value) -> Time?
         def parse(value)
           case value
@@ -43,6 +34,10 @@ module EspagoClient
           else raise ParseError, "expected Unix seconds, got #{value.inspect}"
           end
         end
+
+        # @override
+        #: (Time value) -> Integer
+        def serialize(value) = value.to_i
       end
     end
   end

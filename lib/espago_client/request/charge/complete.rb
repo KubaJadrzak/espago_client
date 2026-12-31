@@ -6,9 +6,7 @@ module EspagoClient
     module Charge
       # Without a block Espago captures the whole preauthorized amount.
       class Complete < Base::Post
-        class Body < Shale::Mapper
-          include Shale::Builder
-
+        class Body < Model::Base
           attribute :amount, Type::Amount, doc: 'Amount to capture, from 1% to 115% of the preauthorized amount.'
         end
 

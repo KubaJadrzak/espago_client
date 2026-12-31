@@ -3,19 +3,22 @@
 
 module EspagoClient
   module Request
-    # Espago takes only POST here, and answers 200 even to wrong credentials, so check the body's passed?.
+    # Espago takes only POST here, and answers 200 even to wrong credentials.
     class TestConnection < Base::Post
       class Response < EspagoClient::Response
         Body = type_member { { fixed: Model::ConnectionTest } }
-
-        #: (Connection::Result result) -> void
-        def initialize(result) = super(result, ->(raw_body) { Model::ConnectionTest.parse(raw_body) })
 
         #: -> bool
         def connection_test_passed? = body&.passed? || false
 
         #: -> bool
         def connection_test_failed? = body&.failed? || false
+
+        private
+
+        # @override
+        #: (String raw_body) -> Model::ConnectionTest
+        def parse_body(raw_body) = Model::ConnectionTest.parse(raw_body)
       end
 
       RequestBody = type_member { { fixed: NilClass } }

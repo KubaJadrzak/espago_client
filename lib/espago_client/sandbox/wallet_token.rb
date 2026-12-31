@@ -3,10 +3,9 @@
 
 module EspagoClient
   module Sandbox
-    class WalletToken
+    # @abstract
+    class WalletToken < Token
       GENERATOR_URL = 'https://start.espago.com'
-      OPEN_TIMEOUT = 5
-      READ_TIMEOUT = 10
 
       CARD_NUMBER = '4012000000020006'
       REJECTED_CARD_NUMBER = '9010403153150003'
@@ -15,53 +14,37 @@ module EspagoClient
       EXPIRATION_MONTH = 1
       REJECTED_EXPIRATION_MONTH = 10
 
-      #: (String path, Hash[Symbol, untyped] details) -> void
-      def initialize(path, details)
-        @encoded = [generate(path, details)].pack('m0') #: String
+      # @abstract
+      class Body < Model::Base
+        attribute :pan, Shale::Type::String, doc: 'Card number.'
+        attribute :cryptogram, Shale::Type::Value, doc: 'False for a card sent without a cryptogram.'
+        attribute :expiration_month, Shale::Type::Integer
+        attribute :expiration_year, Shale::Type::Integer
       end
 
-      #: -> String
-      def to_s = @encoded
+      class EncryptedToken < Model::Base
+        attribute :json, Shale::Type::Value
+      end
+
+      Answer = type_member { { fixed: EncryptedToken } }
 
       private
 
-      #: (Hash[Symbol, Hash[Symbol, untyped]] scenarios, Symbol scenario) -> Hash[Symbol, untyped]
-      def preset(scenarios, scenario)
-        fields = scenarios.fetch(scenario) do
-          raise ArgumentError, "unknown #{self.class.name} scenario #{scenario.inspect}, expected one of: #{scenarios.keys.join(', ')}"
-        end
-        { **fields, expiration_year: Time.now.year + 5 }
-      end
+      # @override
+      #: -> Hash[String, String]
+      def headers = { 'Accept' => 'application/json', 'Content-Type' => 'application/json' }
 
-      #: (String path, Hash[Symbol, untyped] details) -> String
-      def generate(path, details)
-        response = connection.post(path, JSON.generate(details))
-        raise WalletTokenError, "the wallet token generator answered #{response.status}" unless response.status == 201
+      # @override
+      #: (String raw_body) -> EncryptedToken
+      def parse_answer(raw_body) = EncryptedToken.parse(raw_body)
 
-        token = Json.parse_object(response.body.to_s)['json']
-        raise WalletTokenError, 'the wallet token generator answered without a token' unless token.is_a?(String) && !token.empty?
+      # @override
+      #: (EncryptedToken answer) -> String
+      def token_from(answer) = answer.json.is_a?(String) ? [answer.json].pack('m0') : ''
 
-        token
-      rescue Faraday::Error => e
-        raise WalletTokenError, "the wallet token generator could not be reached: #{e.message}"
-      rescue ParseError => e
-        raise WalletTokenError, "the wallet token generator answered with malformed JSON: #{e.message}"
-      end
-
-      #: -> Faraday::Connection
-      def connection
-        Faraday.new(
-          url:     GENERATOR_URL,
-          headers: {
-            'Accept'       => 'application/json',
-            'Content-Type' => 'application/json',
-            'User-Agent'   => "espago_client/#{VERSION}",
-          },
-          request: { open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT },
-        ) do |builder|
-          builder.adapter :net_http
-        end
-      end
+      # @override
+      #: (String message) -> WalletTokenError
+      def error(message) = WalletTokenError.new("the wallet token generator #{message}")
     end
   end
 end

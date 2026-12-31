@@ -2,7 +2,6 @@
 # frozen_string_literal: true
 
 module EspagoClient
-  # What happened to a refund, for a response that carries one.
   # @abstract
   module RefundPredicates
     #: -> bool

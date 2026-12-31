@@ -3,9 +3,7 @@
 
 module EspagoClient
   module Model
-    class ApplePayApplication < Shale::Mapper
-      include Shale::Builder
-
+    class ApplePayApplication < Base
       attribute :company, Shale::Type::String
       attribute :pan_last4, Shale::Type::String
       attribute :exp_year, Shale::Type::Integer

@@ -3,11 +3,7 @@
 
 module EspagoClient
   module Model
-    # The charge object that Espago returns from every charge operation and posts in back requests.
-    class Charge < Shale::Mapper
-      include Shale::Builder
-      extend Parsing
-
+    class Charge < Base
       STATES = %w[
         executed
         new
@@ -84,15 +80,12 @@ module EspagoClient
       # Espago names the field refunded_amount in a refund's reply, but refund_amount in Charge::Get and Charge::List.
       hash_mapping.map('refund_amount', to: :refunded_amount)
 
-      # The last operation on the charge went through, so it is also true for a preauthorized, refunded or reversed charge.
       #: -> bool
       def success? = SUCCESS_STATES.include?(state)
 
-      # Espago hasn't finished with the charge yet.
       #: -> bool
       def pending? = PENDING_STATES.include?(state)
 
-      # The charge ended without taking the money, or the standalone refund without returning it.
       #: -> bool
       def declined? = DECLINED_STATES.include?(state)
     end

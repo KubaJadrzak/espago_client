@@ -4,11 +4,8 @@
 module EspagoClient
   module Request
     module Client
-      # POST /api/clients/card_page
       class CreateCardPage < Base::Post
-        class Body < Shale::Mapper
-          include Shale::Builder
-
+        class Body < Model::Base
           attribute :client, Type::ClientReference, doc: 'Id of the client to store the card on, or details of a new client.'
           attribute :email, Shale::Type::String, doc: 'Where Espago emails the page link.'
           attribute :skip_email, Shale::Type::Boolean
@@ -22,11 +19,14 @@ module EspagoClient
         class Response < EspagoClient::Response
           Body = type_member { { fixed: Model::ClientCardPage } }
 
-          #: (Connection::Result result) -> void
-          def initialize(result) = super(result, ->(raw_body) { Model::ClientCardPage.parse(raw_body) })
-
           #: -> bool
           def card_page_created? = request_succeeded?
+
+          private
+
+          # @override
+          #: (String raw_body) -> Model::ClientCardPage
+          def parse_body(raw_body) = Model::ClientCardPage.parse(raw_body)
         end
 
         RequestBody = type_member { { fixed: Body } }

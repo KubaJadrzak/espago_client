@@ -3,16 +3,17 @@
 
 module EspagoClient
   module Type
-    # A money amount: a BigDecimal in Ruby, a string with at least two decimals in JSON, such as `"10.50"`.
-    # It never rounds, so an amount with more than two decimals goes out as given and Espago rejects it.
-    class Amount < Shale::Type::Value
+    class Amount < Base
       class << self
+        # @override
         #: -> T::Types::Base
         def return_type = T::Utils.coerce(T.nilable(BigDecimal))
 
+        # @override
         #: -> T::Types::Base
         def setter_type = T::Utils.coerce(T.nilable(T.any(BigDecimal, Integer, String)))
 
+        # @override
         #: (untyped value) -> BigDecimal?
         def cast(value)
           case value
@@ -23,20 +24,9 @@ module EspagoClient
           end
         end
 
-        #: (untyped value, **untyped) -> BigDecimal?
-        def of_json(value, **) = parse(value)
-
-        #: (untyped value, **untyped) -> BigDecimal?
-        def of_hash(value, **) = parse(value)
-
-        #: (BigDecimal value, **untyped) -> String
-        def as_json(value, **) = format_amount(value)
-
-        #: (BigDecimal value, **untyped) -> String
-        def as_hash(value, **) = format_amount(value)
-
         private
 
+        # @override
         #: (untyped value) -> BigDecimal?
         def parse(value)
           case value
@@ -49,8 +39,10 @@ module EspagoClient
           raise ParseError, "expected an amount, got #{value.inspect}"
         end
 
+        # Never rounds, so that Espago rejects an amount with more than two decimals instead of charging a different one.
+        # @override
         #: (BigDecimal value) -> String
-        def format_amount(value)
+        def serialize(value)
           whole, fraction = value.to_s('F').split('.', 2)
           "#{whole}.#{fraction.to_s.ljust(2, '0')}"
         end

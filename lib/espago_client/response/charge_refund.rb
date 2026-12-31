@@ -8,13 +8,14 @@ module EspagoClient
 
     Body = type_member { { fixed: Model::Charge } }
 
-    #: (Connection::Result result) -> void
-    def initialize(result) = super(result, ->(raw_body) { Model::Charge.parse(raw_body) })
-
     #: -> bool
     def charge_not_found? = not_found?
 
     private
+
+    # @override
+    #: (String raw_body) -> Model::Charge
+    def parse_body(raw_body) = Model::Charge.parse(raw_body)
 
     # @override
     #: -> Model::Refund?

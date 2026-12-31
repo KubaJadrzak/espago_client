@@ -4,7 +4,6 @@
 module EspagoClient
   module Request
     module Charge
-      # Espago answers 404 with an empty body when no charge has the external_id.
       class GetByExternalId < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
         ResponseType = type_member { { fixed: Response::Charge } }

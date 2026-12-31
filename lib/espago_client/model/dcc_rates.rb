@@ -3,10 +3,7 @@
 
 module EspagoClient
   module Model
-    class DccRates < Shale::Mapper
-      include Shale::Builder
-      extend Parsing
-
+    class DccRates < Base
       attribute :timestamp, Shale::Type::String, doc: 'When the rates were set, as ISO 8601. Espago updates them daily at 6:30 PM.'
       attribute :mark_up_percentage, Shale::Type::String
       attribute :currency_name, Shale::Type::String, doc: "ISO 4217 code of the service's currency."

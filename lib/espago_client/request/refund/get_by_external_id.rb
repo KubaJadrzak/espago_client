@@ -4,7 +4,6 @@
 module EspagoClient
   module Request
     module Refund
-      # Espago answers 404 with an empty body when no refund of the charge has the external id.
       class GetByExternalId < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
         ResponseType = type_member { { fixed: Response::Refund } }

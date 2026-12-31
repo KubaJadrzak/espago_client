@@ -22,9 +22,11 @@ class EspagoClient::Model::Token
     sig { params(value: T.nilable(T.any(::Integer, ::Time))).returns(T.nilable(T.any(::Integer, ::Time))) }
     def created_at=(value); end
 
+    # One-time card token (cc_...).
     sig { returns(T.nilable(String)) }
     def id; end
 
+    # One-time card token (cc_...).
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def id=(value); end
 

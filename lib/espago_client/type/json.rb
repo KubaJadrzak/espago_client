@@ -3,35 +3,30 @@
 
 module EspagoClient
   module Type
-    # A JSON object passed through unchanged, such as the 3-D Secure redirect form.
-    class Json < Shale::Type::Value
+    class Json < Base
       class << self
+        # @override
         #: -> T::Types::Base
         def return_type = T::Utils.coerce(T.nilable(T::Hash[T.untyped, T.untyped]))
 
-        #: -> T::Types::Base
-        def setter_type = T::Utils.coerce(T.nilable(T::Hash[T.untyped, T.untyped]))
-
+        # @override
         #: (untyped value) -> Hash[untyped, untyped]?
         def cast(value)
-          return value if value.nil? || value.is_a?(Hash)
-
-          raise ArgumentError, "can't convert #{value.class} into a JSON object"
+          case value
+          when nil, Hash then value
+          else raise ArgumentError, "can't convert #{value.class} into a JSON object"
+          end
         end
-
-        #: (untyped value, **untyped) -> Hash[untyped, untyped]?
-        def of_json(value, **) = parse(value)
-
-        #: (untyped value, **untyped) -> Hash[untyped, untyped]?
-        def of_hash(value, **) = parse(value)
 
         private
 
+        # @override
         #: (untyped value) -> Hash[untyped, untyped]?
         def parse(value)
-          return value if value.nil? || value.is_a?(Hash)
-
-          raise ParseError, "expected a JSON object, got #{value.class}"
+          case value
+          when nil, Hash then value
+          else raise ParseError, "expected a JSON object, got #{value.class}"
+          end
         end
       end
     end

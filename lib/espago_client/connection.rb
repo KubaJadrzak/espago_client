@@ -5,6 +5,7 @@ module EspagoClient
   class Connection
     ACCEPT = 'application/vnd.espago.v3+json'
     CONTENT_TYPE = 'application/json'
+    USER_AGENT = "espago_client/#{VERSION}".freeze #: String
 
     #: (Env env) -> void
     def initialize(env)
@@ -46,7 +47,7 @@ module EspagoClient
         'Authorization' => "Basic #{["#{env.app_id}:#{env.password}"].pack('m0')}",
         'Accept'        => ACCEPT,
         'Content-Type'  => CONTENT_TYPE,
-        'User-Agent'    => "espago_client/#{VERSION}",
+        'User-Agent'    => USER_AGENT,
       }
     end
   end
