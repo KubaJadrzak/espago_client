@@ -4,14 +4,13 @@
 module EspagoClient
   module Type
     # A wallet payload as Espago takes it: the encrypted token Base64-encoded, or the decrypted Hash only a PCI DSS certified merchant may send.
-    class WalletPayload < Shale::Type::Value
+    class WalletPayload < Base
       class << self
+        # @override
         #: -> T::Types::Base
         def return_type = T::Utils.coerce(T.nilable(T.any(String, T::Hash[T.untyped, T.untyped])))
 
-        #: -> T::Types::Base
-        def setter_type = T::Utils.coerce(T.nilable(T.any(String, T::Hash[T.untyped, T.untyped])))
-
+        # @override
         #: (untyped value) -> (String | Hash[untyped, untyped])?
         def cast(value)
           case value
@@ -20,14 +19,9 @@ module EspagoClient
           end
         end
 
-        #: (untyped value, **untyped) -> (String | Hash[untyped, untyped])?
-        def of_json(value, **) = parse(value)
-
-        #: (untyped value, **untyped) -> (String | Hash[untyped, untyped])?
-        def of_hash(value, **) = parse(value)
-
         private
 
+        # @override
         #: (untyped value) -> (String | Hash[untyped, untyped])?
         def parse(value)
           case value
