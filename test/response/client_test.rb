@@ -1,43 +1,82 @@
-# typed: true
+# typed: strict
 # frozen_string_literal: true
 
 require 'test_helper'
 
 class ResponseClientTest < Minitest::Test
-  include TestSupport
+  #: -> void
+  def test_an_authorized_card
+    result = EspagoClient::Connection::Result.new(status: 200, body: '{"id":"cli_1","card":{"authorized":true}}', error: nil)
+    response = EspagoClient::Response::Client.new(result)
 
-  PREDICATES = %i[card_authorized? card_authorization_failed? client_not_found?].freeze
-
-  def build(**result)
-    EspagoClient::Response::Client.new(build_result(**result))
+    assert_predicate response, :card_authorized?
+    refute_predicate response, :card_authorization_failed?
+    refute_predicate response, :client_not_found?
   end
 
-  def test_tells_whether_the_card_is_authorized
-    { true => [:card_authorized?], false => [:card_authorization_failed?], nil => [] }.each do |authorized, expected|
-      response = build(status: 200, body: JSON.generate(id: 'cli_1', card: { authorized: }))
+  #: -> void
+  def test_a_card_that_failed_authorization
+    result = EspagoClient::Connection::Result.new(status: 200, body: '{"id":"cli_1","card":{"authorized":false}}', error: nil)
+    response = EspagoClient::Response::Client.new(result)
 
-      assert_equal expected, true_predicates(response, PREDICATES)
-    end
+    refute_predicate response, :card_authorized?
+    assert_predicate response, :card_authorization_failed?
+    refute_predicate response, :client_not_found?
   end
 
+  #: -> void
+  def test_a_card_that_was_not_authorized_yet
+    result = EspagoClient::Connection::Result.new(status: 200, body: '{"id":"cli_1","card":{"authorized":null}}', error: nil)
+    response = EspagoClient::Response::Client.new(result)
+
+    refute_predicate response, :card_authorized?
+    refute_predicate response, :card_authorization_failed?
+    refute_predicate response, :client_not_found?
+  end
+
+  #: -> void
   def test_a_failed_authorization_is_a_succeeded_request
-    response = build(status: 201, body: fixture('client_authorize_failed'))
+    result = EspagoClient::Connection::Result.new(status: 201, body: File.read('test/fixtures/client_authorize_failed.json'), error: nil)
+    response = EspagoClient::Response::Client.new(result)
 
     assert_predicate response, :request_succeeded?
-    assert_equal [:card_authorization_failed?], true_predicates(response, PREDICATES)
+    refute_predicate response, :card_authorized?
+    assert_predicate response, :card_authorization_failed?
+    refute_predicate response, :client_not_found?
   end
 
+  #: -> void
   def test_a_client_without_a_card_has_no_authorization
-    assert_empty true_predicates(build(status: 200, body: '{"id":"cli_1"}'), PREDICATES)
+    result = EspagoClient::Connection::Result.new(status: 200, body: '{"id":"cli_1"}', error: nil)
+    response = EspagoClient::Response::Client.new(result)
+
+    refute_predicate response, :card_authorized?
+    refute_predicate response, :card_authorization_failed?
+    refute_predicate response, :client_not_found?
   end
 
+  #: -> void
   def test_404_is_a_missing_client
-    assert_equal [:client_not_found?], true_predicates(build(status: 404, body: ''), PREDICATES)
+    result = EspagoClient::Connection::Result.new(status: 404, body: '', error: nil)
+    response = EspagoClient::Response::Client.new(result)
+
+    refute_predicate response, :card_authorized?
+    refute_predicate response, :card_authorization_failed?
+    assert_predicate response, :client_not_found?
   end
 
+  #: -> void
   def test_no_predicate_is_true_without_a_client
-    [{ status: 403, body: '' }, { status: 503, body: '' }, { error: :timeout }].each do |result|
-      assert_empty true_predicates(build(**result), PREDICATES)
+    [
+      EspagoClient::Connection::Result.new(status: 403, body: '', error: nil),
+      EspagoClient::Connection::Result.new(status: 503, body: '', error: nil),
+      EspagoClient::Connection::Result.new(status: nil, body: nil, error: :timeout),
+    ].each do |result|
+      response = EspagoClient::Response::Client.new(result)
+
+      refute_predicate response, :card_authorized?
+      refute_predicate response, :card_authorization_failed?
+      refute_predicate response, :client_not_found?
     end
   end
 end

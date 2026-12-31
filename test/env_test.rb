@@ -1,13 +1,10 @@
-# typed: true
+# typed: strict
 # frozen_string_literal: true
 
 require 'test_helper'
 
 class EnvTest < Minitest::Test
-  def build_env(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret', open_timeout: 10, read_timeout: 30, write_timeout: 30)
-    EspagoClient::Env.new(base_url:, app_id:, password:, open_timeout:, read_timeout:, write_timeout:)
-  end
-
+  #: -> void
   def test_defaults_timeouts
     env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
 
@@ -16,49 +13,72 @@ class EnvTest < Minitest::Test
     assert_equal 30, env.write_timeout
   end
 
+  #: -> void
   def test_accepts_custom_timeouts
-    env = build_env(open_timeout: 2, read_timeout: 5.5, write_timeout: 7)
+    env = EspagoClient::Env.new(
+      base_url:      'https://sandbox.espago.com',
+      app_id:        'ms_app',
+      password:      'secret',
+      open_timeout:  2,
+      read_timeout:  5.5,
+      write_timeout: 7,
+    )
 
     assert_equal 2, env.open_timeout
     assert_in_delta 5.5, env.read_timeout
     assert_equal 7, env.write_timeout
   end
 
+  #: -> void
   def test_rejects_base_url_that_is_not_http
     ['not a url', 'ftp://sandbox.espago.com', 'https://', 'sandbox.espago.com', ''].each do |url|
-      error = assert_raises(EspagoClient::Error) { build_env(base_url: url) }
+      error = assert_raises(EspagoClient::Error) { EspagoClient::Env.new(base_url: url, app_id: 'ms_app', password: 'secret') }
 
       assert_match(/base_url/, error.message)
     end
   end
 
+  #: -> void
   def test_accepts_http_and_https_base_urls
-    assert_equal 'http://localhost:3000', build_env(base_url: 'http://localhost:3000').base_url
-    assert_equal 'https://secure.espago.com', build_env(base_url: 'https://secure.espago.com').base_url
+    local = EspagoClient::Env.new(base_url: 'http://localhost:3000', app_id: 'ms_app', password: 'secret')
+    production = EspagoClient::Env.new(base_url: 'https://secure.espago.com', app_id: 'ms_app', password: 'secret')
+
+    assert_equal 'http://localhost:3000', local.base_url
+    assert_equal 'https://secure.espago.com', production.base_url
   end
 
+  #: -> void
   def test_rejects_empty_credentials
-    assert_raises(EspagoClient::Error) { build_env(app_id: '') }
-    assert_raises(EspagoClient::Error) { build_env(password: '') }
+    assert_raises(EspagoClient::Error) { EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: '', password: 'secret') }
+    assert_raises(EspagoClient::Error) { EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: '') }
   end
 
+  #: -> void
   def test_rejects_non_positive_timeouts
     [0, -1].each do |seconds|
-      assert_raises(EspagoClient::Error) { build_env(open_timeout: seconds) }
-      assert_raises(EspagoClient::Error) { build_env(read_timeout: seconds) }
-      assert_raises(EspagoClient::Error) { build_env(write_timeout: seconds) }
+      assert_raises(EspagoClient::Error) do
+        EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret', open_timeout: seconds)
+      end
+      assert_raises(EspagoClient::Error) do
+        EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret', read_timeout: seconds)
+      end
+      assert_raises(EspagoClient::Error) do
+        EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret', write_timeout: seconds)
+      end
     end
   end
 
+  #: -> void
   def test_inspect_hides_password
-    inspected = build_env.inspect
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
 
-    assert_includes inspected, 'ms_app'
-    refute_includes inspected, 'secret'
+    assert_includes env.inspect, 'ms_app'
+    refute_includes env.inspect, 'secret'
   end
 
+  #: -> void
   def test_builds_one_connection_and_reuses_it
-    env = build_env
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
 
     assert_instance_of EspagoClient::Connection, env.connection
     assert_same env.connection, env.connection

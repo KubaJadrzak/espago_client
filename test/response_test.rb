@@ -102,7 +102,7 @@ class ResponseTest < Minitest::Test
 
   #: -> void
   def test_4xx_without_error_list_fails_with_no_errors
-    ["Check your 'Accept' header.", '{"url":["is invalid"]}', ''].each do |raw_body|
+    ["Check your 'Accept' header.", '{"url":["is invalid"]}', '"Unauthorized"', ''].each do |raw_body|
       result = EspagoClient::Connection::Result.new(status: 401, body: raw_body, error: nil)
       response = EspagoClient::Response::Charge.new(result)
 

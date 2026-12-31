@@ -1,13 +1,14 @@
-# typed: true
+# typed: strict
 # frozen_string_literal: true
 
 require 'test_helper'
 
 class ChargeInitTest < Minitest::Test
-  include TestSupport
-
+  #: -> void
   def test_body_takes_charge_parameters_and_payment_methods
-    request = EspagoClient::Request::Charge::Init.new(env: build_env) do |b|
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+
+    request = EspagoClient::Request::Charge::Init.new(env:) do |b|
       b.amount = 10
       b.currency = 'PLN'
       b.cof = 'storing'
@@ -20,13 +21,16 @@ class ChargeInitTest < Minitest::Test
     assert_equal '{"amount":"10.00","currency":"PLN","cof":"storing","payment_methods":{"card":{"channel":"elavon_cc"},"blik":{"channel":"p24_blik"}}}', request.body.to_json
   end
 
+  #: -> void
   def test_posts_to_charges_init_and_returns_the_payment_token
-    stub_request(:post, "#{BASE_URL}/api/charges/init").to_return(status: 201, body: fixture('charge_init'))
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges/init').to_return(status: 201, body: File.read('test/fixtures/charge_init.json'))
 
-    request = EspagoClient::Request::Charge::Init.new(env: build_env) { |b| b.amount = 10 }
+    request = EspagoClient::Request::Charge::Init.new(env:) { |b| b.amount = 10 }
     response = request.call.response
 
-    assert_requested :post, "#{BASE_URL}/api/charges/init", body: '{"amount":"10.00"}'
+    assert_requested :post, 'https://sandbox.espago.com/api/charges/init', body: '{"amount":"10.00"}'
+    assert_instance_of EspagoClient::Response::Charge, response
     assert_predicate response, :request_succeeded?
 
     charge = response.body #: as !nil
