@@ -6,9 +6,7 @@ module EspagoClient
     module Charge
       # POST /api/charges/:id/refund. Without a block it refunds the whole amount and sends no body.
       class Refund < Base::Post
-        class Body < Shale::Mapper
-          include Shale::Builder
-
+        class Body < Model::Base
           attribute :amount, Type::Amount, doc: 'Amount of a partial refund, at most what is left to refund.'
           attribute :external_id, Shale::Type::String, doc: 'Merchant id of the refund, to fetch it with Request::Refund::GetByExternalId.'
         end

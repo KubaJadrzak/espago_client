@@ -4,9 +4,7 @@
 module EspagoClient
   module Model
     # The card image a card scheme publishes for a network token.
-    class CardArt < Shale::Mapper
-      include Shale::Builder
-
+    class CardArt < Base
       attribute :url, Shale::Type::String
     end
   end

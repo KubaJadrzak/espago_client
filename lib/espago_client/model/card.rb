@@ -3,9 +3,7 @@
 
 module EspagoClient
   module Model
-    class Card < Shale::Mapper
-      include Shale::Builder
-
+    class Card < Base
       attribute :company, Shale::Type::String, doc: 'Card brand: VI, MC, MD, AX, DC, JC, SW, SO or LA.'
       attribute :last4, Shale::Type::String
       attribute :year, Shale::Type::Integer, doc: 'Expiry year.'

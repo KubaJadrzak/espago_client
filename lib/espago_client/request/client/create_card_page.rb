@@ -6,9 +6,7 @@ module EspagoClient
     module Client
       # POST /api/clients/card_page
       class CreateCardPage < Base::Post
-        class Body < Shale::Mapper
-          include Shale::Builder
-
+        class Body < Model::Base
           attribute :client, Type::ClientReference, doc: 'Id of the client to store the card on, or details of a new client.'
           attribute :email, Shale::Type::String, doc: 'Where Espago emails the page link.'
           attribute :skip_email, Shale::Type::Boolean

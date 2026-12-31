@@ -4,10 +4,7 @@
 module EspagoClient
   module Model
     # A client profile: a stored card, Elavon EISOP token or network token to charge again.
-    class Client < Shale::Mapper
-      include Shale::Builder
-      extend Parsing
-
+    class Client < Base
       attribute :id, Shale::Type::String
       attribute :email, Shale::Type::String
       attribute :description, Shale::Type::String

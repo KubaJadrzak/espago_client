@@ -5,9 +5,7 @@ module EspagoClient
   module Request
     module Charge
       class DecideDcc < Base::Post
-        class Body < Shale::Mapper
-          include Shale::Builder
-
+        class Body < Model::Base
           attribute :decision, Shale::Type::String, doc: "Y or N, the customer's currency conversion decision."
         end
 

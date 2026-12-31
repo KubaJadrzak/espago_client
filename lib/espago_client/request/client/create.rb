@@ -6,9 +6,7 @@ module EspagoClient
     module Client
       # POST /api/clients
       class Create < Base::Post
-        class Body < Shale::Mapper
-          include Shale::Builder
-
+        class Body < Model::Base
           attribute :description, Shale::Type::String
           attribute :email, Shale::Type::String
           attribute :card, Type::CardPayload, doc: 'Card token (cc_...), or raw card data from a PCI DSS certified merchant.'

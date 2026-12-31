@@ -3,10 +3,7 @@
 
 module EspagoClient
   module Model
-    class Refund < Shale::Mapper
-      include Shale::Builder
-      extend Parsing
-
+    class Refund < Base
       attribute :id, Shale::Type::String
       attribute :amount, Type::Amount
       attribute :state, Shale::Type::String, doc: 'executed or rejected.'

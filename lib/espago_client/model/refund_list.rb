@@ -3,10 +3,7 @@
 
 module EspagoClient
   module Model
-    class RefundList < Shale::Mapper
-      include Shale::Builder
-      extend Parsing
-
+    class RefundList < Base
       attribute :count, Shale::Type::Integer, doc: "Number of the charge's refunds on every page together."
       attribute :refunds, Refund, collection: true
     end

@@ -2,6 +2,7 @@
 
 - **Breaking:** `Response` is abstract. A custom response class inherits from it, sets `Body` and defines `parse_body(raw_body)`, instead of passing a lambda to `Response.new`.
 - `Charge::List`, `Client::List`, `Refund::List` and `DccRates::Get` attach a response class of their own, such as `Request::Charge::List::Response`, where they used to attach a plain `Response`.
+- **Breaking:** `Model::Parsing` is replaced by `Model::Base`, which every model and request body inherits from, so each of them has `.parse(raw_body)`.
 
 ## [0.9.0] - 2026-12-18
 

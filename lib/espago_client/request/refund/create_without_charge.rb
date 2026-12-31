@@ -6,9 +6,7 @@ module EspagoClient
     module Refund
       # Refunds money with no charge behind it. Espago answers a charge in state refund_executed or refund_rejected.
       class CreateWithoutCharge < Base::Post
-        class Body < Shale::Mapper
-          include Shale::Builder
-
+        class Body < Model::Base
           attribute :amount, Type::Amount
           attribute :currency, Shale::Type::String
           attribute :description, Shale::Type::String

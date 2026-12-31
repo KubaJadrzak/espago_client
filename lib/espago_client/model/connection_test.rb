@@ -3,10 +3,7 @@
 
 module EspagoClient
   module Model
-    class ConnectionTest < Shale::Mapper
-      include Shale::Builder
-      extend Parsing
-
+    class ConnectionTest < Base
       attribute :state, Shale::Type::String, doc: 'passed or failed.'
       attribute :warnings, ConnectionWarning, collection: true, doc: 'Why the test failed, such as wrong credentials.'
 

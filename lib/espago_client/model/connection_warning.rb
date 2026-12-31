@@ -3,9 +3,7 @@
 
 module EspagoClient
   module Model
-    class ConnectionWarning < Shale::Mapper
-      include Shale::Builder
-
+    class ConnectionWarning < Base
       attribute :title, Shale::Type::String
       attribute :message, Shale::Type::String
     end

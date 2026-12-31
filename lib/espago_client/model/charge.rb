@@ -4,10 +4,7 @@
 module EspagoClient
   module Model
     # The charge object that Espago returns from every charge operation and posts in back requests.
-    class Charge < Shale::Mapper
-      include Shale::Builder
-      extend Parsing
-
+    class Charge < Base
       STATES = %w[
         executed
         new

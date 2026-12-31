@@ -3,10 +3,7 @@
 
 module EspagoClient
   module Model
-    class ChargeList < Shale::Mapper
-      include Shale::Builder
-      extend Parsing
-
+    class ChargeList < Base
       attribute :count, Shale::Type::Integer, doc: 'Number of charges on every page together.'
       attribute :charges, Charge, collection: true
     end

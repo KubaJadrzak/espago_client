@@ -4,9 +4,7 @@
 module EspagoClient
   module Model
     # Raw card data, which only a PCI DSS certified merchant may send.
-    class CardData < Shale::Mapper
-      include Shale::Builder
-
+    class CardData < Base
       attribute :first_name, Shale::Type::String
       attribute :last_name, Shale::Type::String
       attribute :number, Shale::Type::String

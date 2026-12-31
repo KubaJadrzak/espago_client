@@ -4,9 +4,7 @@
 module EspagoClient
   module Model
     # A card token from Elavon's EISOP protocol.
-    class EisopToken < Shale::Mapper
-      include Shale::Builder
-
+    class EisopToken < Base
       attribute :token, Shale::Type::String
       attribute :token_type, Shale::Type::String, doc: 'Such as VA.'
       attribute :company, Shale::Type::String, doc: 'Card brand: VI or MC.'

@@ -4,9 +4,7 @@
 module EspagoClient
   module Model
     # A card scheme token stored on a client in place of the card.
-    class NetworkToken < Shale::Mapper
-      include Shale::Builder
-
+    class NetworkToken < Base
       attribute :status, Shale::Type::String
       attribute :type, Shale::Type::String, doc: 'Card brand: VI or MC.'
       attribute :network_token_id, Shale::Type::String

@@ -6,9 +6,7 @@ module EspagoClient
     module Charge
       # POST /api/charges
       class Create < Base::Post
-        class Body < Shale::Mapper
-          include Shale::Builder
-
+        class Body < Model::Base
           attribute :amount, Type::Amount
           attribute :currency, Shale::Type::String, doc: 'Three-letter currency code allowed for the merchant account.'
           attribute :description, Shale::Type::String
