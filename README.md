@@ -238,7 +238,7 @@ bin/setup
 bundle exec rake
 ```
 
-`rake` runs RuboCop, Sorbet and Minitest, in that order. `rake rbi` regenerates the RBI files in `rbi/` after a Shale model, a body or `Model::Charge::STATES` changes.
+`rake` runs RuboCop, Sorbet and Minitest, in that order. `rake rbi` regenerates the RBI files in `rbi/` after a Shale model or a body changes.
 
 Tests stub Espago with WebMock and answer with the JSON files in `test/fixtures/`, which are real sandbox responses. Take a new fixture from the sandbox rather than from the documentation's examples, and leave out the `service` field, which holds the merchant's app id.
 
