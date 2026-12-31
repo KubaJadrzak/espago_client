@@ -2,7 +2,6 @@
 # frozen_string_literal: true
 
 module EspagoClient
-  # What happened to a charge, for a response or a back request that carries one.
   # @abstract
   module ChargePredicates
     #: -> bool

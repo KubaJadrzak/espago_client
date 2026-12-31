@@ -9,14 +9,17 @@ class EspagoClient::Model::NetworkToken
   include ShaleAttributeMethods
 
   module ShaleAttributeMethods
+    # Card image that the card scheme publishes for the token.
     sig { params(block: NilClass).returns(T.nilable(EspagoClient::Model::CardArt)) }
     sig { params(block: T.proc.params(arg0: EspagoClient::Model::CardArt).void).returns(EspagoClient::Model::CardArt) }
     def card_art(&block); end
 
+    # Card image that the card scheme publishes for the token.
     sig { params(value: T.nilable(EspagoClient::Model::CardArt)).returns(T.nilable(EspagoClient::Model::CardArt)) }
     def card_art=(value); end
 
     # Version of `card_art` that memoizes the previous object if it was already present.
+    # Card image that the card scheme publishes for the token.
     sig { params(block: T.proc.params(arg0: EspagoClient::Model::CardArt).void).returns(EspagoClient::Model::CardArt) }
     def memo_card_art(&block); end
 

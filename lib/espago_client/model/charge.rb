@@ -3,7 +3,6 @@
 
 module EspagoClient
   module Model
-    # The charge object that Espago returns from every charge operation and posts in back requests.
     class Charge < Base
       STATES = %w[
         executed
@@ -128,15 +127,12 @@ module EspagoClient
       #: -> bool
       def refund_rejected? = state == 'refund_rejected'
 
-      # The last operation on the charge went through, so it is also true for a preauthorized, refunded or reversed charge.
       #: -> bool
       def success? = SUCCESS_STATES.include?(state)
 
-      # Espago hasn't finished with the charge yet.
       #: -> bool
       def pending? = PENDING_STATES.include?(state)
 
-      # The charge ended without taking the money, or the standalone refund without returning it.
       #: -> bool
       def declined? = DECLINED_STATES.include?(state)
     end

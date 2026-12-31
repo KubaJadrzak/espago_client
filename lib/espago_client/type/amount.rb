@@ -3,8 +3,6 @@
 
 module EspagoClient
   module Type
-    # A money amount: a BigDecimal in Ruby, a string with at least two decimals in JSON, such as `"10.50"`.
-    # It never rounds, so an amount with more than two decimals goes out as given and Espago rejects it.
     class Amount < Base
       class << self
         # @override
@@ -41,6 +39,7 @@ module EspagoClient
           raise ParseError, "expected an amount, got #{value.inspect}"
         end
 
+        # Never rounds, so that Espago rejects an amount with more than two decimals instead of charging a different one.
         # @override
         #: (BigDecimal value) -> String
         def serialize(value)

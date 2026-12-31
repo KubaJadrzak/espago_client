@@ -3,7 +3,6 @@
 
 module EspagoClient
   module Model
-    # A hosted page where the customer enters the card Espago stores on a client.
     class ClientCardPage < Base
       attribute :id, Shale::Type::String
       attribute :url, Shale::Type::String, doc: 'Where to send the customer.'

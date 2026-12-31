@@ -3,7 +3,7 @@
 
 module EspagoClient
   module Request
-    # Espago takes only POST here, and answers 200 even to wrong credentials, so check the body's passed?.
+    # Espago takes only POST here, and answers 200 even to wrong credentials.
     class TestConnection < Base::Post
       class Response < EspagoClient::Response
         Body = type_member { { fixed: Model::ConnectionTest } }

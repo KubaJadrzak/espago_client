@@ -4,14 +4,13 @@
 module EspagoClient
   module Request
     module Client
-      # POST /api/clients
       class Create < Base::Post
         class Body < Model::Base
           attribute :description, Shale::Type::String
           attribute :email, Shale::Type::String
           attribute :card, Type::CardPayload, doc: 'Card token (cc_...), or raw card data from a PCI DSS certified merchant.'
           attribute :eisop_token, Model::EisopToken, doc: 'Elavon EISOP token to store in place of a card.'
-          attribute :network_token, Model::NetworkTokenData, doc: 'Network token to store in place of a card.'
+          attribute :network_token, Model::NetworkTokenData, doc: 'Network token to store in place of a card, from a merchant that provisions its own tokens.'
         end
 
         class Response < EspagoClient::Response::Client

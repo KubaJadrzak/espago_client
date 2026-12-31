@@ -4,7 +4,7 @@
 module EspagoClient
   module Request
     module Charge
-      # POST /api/charges/:id/refund. Without a block it refunds the whole amount and sends no body.
+      # Without a block Espago refunds the whole amount.
       class Refund < Base::Post
         class Body < Model::Base
           attribute :amount, Type::Amount, doc: 'Amount of a partial refund, at most what is left to refund.'

@@ -4,7 +4,6 @@
 module EspagoClient
   module Request
     module Charge
-      # POST /api/charges
       class Create < Base::Post
         class Body < Model::Base
           attribute :amount, Type::Amount
@@ -14,8 +13,8 @@ module EspagoClient
           attribute :card, Type::CardPayload, doc: 'Card token (cc_...), or raw card data from a PCI DSS certified merchant.'
           attribute :client, Shale::Type::String, doc: 'Client id (cli_...) to charge a stored card.'
           attribute :cvv, Shale::Type::String, doc: 'CVV token (cv_...) for a stored card.'
-          attribute :google_pay, Type::WalletPayload, doc: 'Google Pay token, Base64-encoded, or its decrypted payload.'
-          attribute :apple_pay, Type::WalletPayload, doc: 'Apple Pay token, Base64-encoded, or its decrypted payload.'
+          attribute :google_pay, Type::WalletPayload, doc: 'Google Pay token, Base64-encoded, or its decrypted payload from a PCI DSS certified merchant.'
+          attribute :apple_pay, Type::WalletPayload, doc: 'Apple Pay token, Base64-encoded, or its decrypted payload from a PCI DSS certified merchant.'
           attribute :positive_url, Shale::Type::String
           attribute :negative_url, Shale::Type::String
           attribute :email, Shale::Type::String, doc: "Customer's email, needed for 3-D Secure."

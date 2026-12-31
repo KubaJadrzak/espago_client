@@ -60,7 +60,7 @@ class EspagoClient::Request::Client::Create::Body
     def memo_eisop_token(&block); end
 
     # Version of `network_token` that memoizes the previous object if it was already present.
-    # Network token to store in place of a card.
+    # Network token to store in place of a card, from a merchant that provisions its own tokens.
     sig do
       params(
         block: T.proc.params(arg0: EspagoClient::Model::NetworkTokenData).void
@@ -68,7 +68,7 @@ class EspagoClient::Request::Client::Create::Body
     end
     def memo_network_token(&block); end
 
-    # Network token to store in place of a card.
+    # Network token to store in place of a card, from a merchant that provisions its own tokens.
     sig { params(block: NilClass).returns(T.nilable(EspagoClient::Model::NetworkTokenData)) }
     sig do
       params(
@@ -77,7 +77,7 @@ class EspagoClient::Request::Client::Create::Body
     end
     def network_token(&block); end
 
-    # Network token to store in place of a card.
+    # Network token to store in place of a card, from a merchant that provisions its own tokens.
     sig do
       params(
         value: T.nilable(EspagoClient::Model::NetworkTokenData)

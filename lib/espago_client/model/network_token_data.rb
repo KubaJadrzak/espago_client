@@ -3,7 +3,6 @@
 
 module EspagoClient
   module Model
-    # A network token as a merchant that provisions its own tokens sends it.
     class NetworkTokenData < Base
       attribute :number, Shale::Type::String, doc: 'Token number.'
       attribute :year, Shale::Type::Integer, doc: 'Token expiry year, four digits.'

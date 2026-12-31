@@ -4,7 +4,7 @@
 module EspagoClient
   module Request
     module Token
-      # Fills card_type, country, currency and bank of the token's card. Espago enables it per merchant account and answers 403 otherwise.
+      # Espago answers 403 unless it has enabled card type checks for the merchant account.
       class CheckCard < Base::Post
         class Response < EspagoClient::Response
           Body = type_member { { fixed: Model::Token } }

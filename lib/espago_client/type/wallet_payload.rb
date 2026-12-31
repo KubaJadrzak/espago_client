@@ -3,7 +3,6 @@
 
 module EspagoClient
   module Type
-    # A wallet payload as Espago takes it: the encrypted token Base64-encoded, or the decrypted Hash only a PCI DSS certified merchant may send.
     class WalletPayload < Base
       class << self
         # @override

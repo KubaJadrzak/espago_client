@@ -3,7 +3,6 @@
 
 module EspagoClient
   module Type
-    # A point in time: a Time in Ruby, integer Unix seconds in JSON.
     class EpochTime < Base
       class << self
         # @override

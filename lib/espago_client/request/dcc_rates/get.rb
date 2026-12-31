@@ -4,7 +4,6 @@
 module EspagoClient
   module Request
     module DccRates
-      # GET /api/dcc/rates
       class Get < Base::Get
         class Response < EspagoClient::Response
           Body = type_member { { fixed: Model::DccRates } }

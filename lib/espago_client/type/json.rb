@@ -3,7 +3,6 @@
 
 module EspagoClient
   module Type
-    # A JSON object passed through unchanged, such as the 3-D Secure redirect form.
     class Json < Base
       class << self
         # @override

@@ -4,7 +4,6 @@
 module EspagoClient
   module Request
     module Charge
-      # GET /api/charges/:id
       class Get < Base::Get
         RequestBody = type_member { { fixed: NilClass } }
         ResponseType = type_member { { fixed: Response::Charge } }
