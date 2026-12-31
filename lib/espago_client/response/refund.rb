@@ -7,13 +7,14 @@ module EspagoClient
 
     Body = type_member { { fixed: Model::Refund } }
 
-    #: (Connection::Result result) -> void
-    def initialize(result) = super(result, ->(raw_body) { Model::Refund.parse(raw_body) })
-
     #: -> bool
     def refund_not_found? = not_found?
 
     private
+
+    # @override
+    #: (String raw_body) -> Model::Refund
+    def parse_body(raw_body) = Model::Refund.parse(raw_body)
 
     # @override
     #: -> Model::Refund?

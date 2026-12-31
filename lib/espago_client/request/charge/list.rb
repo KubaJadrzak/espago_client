@@ -6,8 +6,18 @@ module EspagoClient
     module Charge
       # Espago puts 25 charges on a page unless per says otherwise.
       class List < Base::Get
+        class Response < EspagoClient::Response
+          Body = type_member { { fixed: Model::ChargeList } }
+
+          private
+
+          # @override
+          #: (String raw_body) -> Model::ChargeList
+          def parse_body(raw_body) = Model::ChargeList.parse(raw_body)
+        end
+
         RequestBody = type_member { { fixed: NilClass } }
-        ResponseType = type_member { { fixed: Response[Model::ChargeList] } }
+        ResponseType = type_member { { fixed: Response } }
 
         #: (env: Env, ?page: Integer?, ?per: Integer?, ?client: String?) -> void
         def initialize(env:, page: nil, per: nil, client: nil)
@@ -26,8 +36,8 @@ module EspagoClient
         def query = { page: @page, per: @per, client: @client }.compact
 
         # @override
-        #: (Connection::Result result) -> Response[Model::ChargeList]
-        def build_response(result) = Response[Model::ChargeList].new(result, ->(raw_body) { Model::ChargeList.parse(raw_body) })
+        #: (Connection::Result result) -> Response
+        def build_response(result) = Response.new(result)
       end
     end
   end

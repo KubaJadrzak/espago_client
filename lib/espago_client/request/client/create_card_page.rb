@@ -22,11 +22,14 @@ module EspagoClient
         class Response < EspagoClient::Response
           Body = type_member { { fixed: Model::ClientCardPage } }
 
-          #: (Connection::Result result) -> void
-          def initialize(result) = super(result, ->(raw_body) { Model::ClientCardPage.parse(raw_body) })
-
           #: -> bool
           def card_page_created? = request_succeeded?
+
+          private
+
+          # @override
+          #: (String raw_body) -> Model::ClientCardPage
+          def parse_body(raw_body) = Model::ClientCardPage.parse(raw_body)
         end
 
         RequestBody = type_member { { fixed: Body } }

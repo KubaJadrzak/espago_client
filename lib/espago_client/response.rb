@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 module EspagoClient
+  # @abstract
   class Response
     extend T::Generic
 
@@ -26,14 +27,14 @@ module EspagoClient
     #: Symbol?
     attr_reader :http_error
 
-    #: (Connection::Result result, ^(String raw_body) -> Body parse_body) -> void
-    def initialize(result, parse_body)
+    #: (Connection::Result result) -> void
+    def initialize(result)
       @http_status = result.status #: Integer?
       @raw_body = result.body #: String?
       @body = nil #: Body?
       @api_errors = [] #: Array[Model::Error]
       @http_error = result.error #: Symbol?
-      classify(parse_body) if @http_error.nil?
+      classify if @http_error.nil?
     end
 
     #: -> bool
@@ -47,13 +48,17 @@ module EspagoClient
 
     private
 
+    # @abstract
+    #: (String raw_body) -> Body
+    def parse_body(raw_body) = super
+
     #: -> bool
     def not_found? = @http_status == 404
 
-    #: (^(String raw_body) -> Body parse_body) -> void
-    def classify(parse_body)
+    #: -> void
+    def classify
       case @http_status
-      when SUCCESS_STATUSES then read_body(parse_body)
+      when SUCCESS_STATUSES then read_body
       when CLIENT_ERROR_STATUSES
         @http_error = :client_error
         read_api_errors
@@ -62,9 +67,9 @@ module EspagoClient
       end
     end
 
-    #: (^(String raw_body) -> Body parse_body) -> void
-    def read_body(parse_body)
-      @body = parse_body.call(@raw_body.to_s)
+    #: -> void
+    def read_body
+      @body = parse_body(@raw_body.to_s)
     rescue ParseError
       @http_error = :parse_error
     end

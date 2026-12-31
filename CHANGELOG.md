@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+- **Breaking:** `Response` is abstract. A custom response class inherits from it, sets `Body` and defines `parse_body(raw_body)`, instead of passing a lambda to `Response.new`.
+- `Charge::List`, `Client::List`, `Refund::List` and `DccRates::Get` attach a response class of their own, such as `Request::Charge::List::Response`, where they used to attach a plain `Response`.
+
 ## [0.9.0] - 2026-12-18
 
 - **Breaking:** `Request::Refund::Create` is now `Request::Refund::CreateWithoutCharge`, because it sends money with no charge behind it. To refund a charge, use `Request::Charge::Refund`.

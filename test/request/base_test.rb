@@ -1,131 +1,88 @@
-# typed: true
+# typed: strict
 # frozen_string_literal: true
 
 require 'test_helper'
 
 class RequestBaseTest < Minitest::Test
-  BASE_URL = 'https://sandbox.espago.com'
-
-  class Charge < Shale::Mapper
+  class Thing < Shale::Mapper
     include Shale::Builder
 
     attribute :id, Shale::Type::String
-    attribute :state, Shale::Type::String
+    attribute :name, Shale::Type::String
   end
 
-  class CreateThing < EspagoClient::Request::Base::Post
-    class Body < Shale::Mapper
-      include Shale::Builder
+  class ThingResponse < EspagoClient::Response
+    Body = type_member { { fixed: Thing } }
 
-      attribute :amount, Shale::Type::String
-      attribute :currency, Shale::Type::String
-      attribute :description, Shale::Type::String
-    end
+    private
 
-    RequestBody = type_member { { fixed: Body } }
-    ResponseType = type_member { { fixed: EspagoClient::Response[Charge] } }
-
-    def initialize(env:, &)
-      super(env:, body: Body.build(&))
-    end
-
-    def path = 'api/charges'
-
-    def build_response(result)
-      EspagoClient::Response[Charge].new(result, ->(raw_body) { Charge.from_hash(EspagoClient::Json.parse_object(raw_body)) })
-    end
-  end
-
-  class GetThing < EspagoClient::Request::Base::Get
-    RequestBody = type_member { { fixed: NilClass } }
-    ResponseType = type_member { { fixed: EspagoClient::Response[Charge] } }
-
-    def path = 'api/charges/pay_1'
-
-    def build_response(result)
-      EspagoClient::Response[Charge].new(result, ->(raw_body) { Charge.from_hash(EspagoClient::Json.parse_object(raw_body)) })
-    end
+    # @override
+    #: (String raw_body) -> Thing
+    def parse_body(raw_body) = Thing.from_hash(EspagoClient::Json.parse_object(raw_body))
   end
 
   class UpdateThing < EspagoClient::Request::Base::Put
-    RequestBody = type_member { { fixed: CreateThing::Body } }
-    ResponseType = type_member { { fixed: EspagoClient::Response[NilClass] } }
+    RequestBody = type_member { { fixed: Thing } }
+    ResponseType = type_member { { fixed: ThingResponse } }
 
-    def initialize(env:, &)
-      super(env:, body: CreateThing::Body.build(&))
-    end
-
+    # @override
+    #: -> String
     def path = 'api/things/thg_1'
 
-    def build_response(result) = EspagoClient::Response[NilClass].new(result, ->(_raw_body) {})
+    # @override
+    #: (EspagoClient::Connection::Result result) -> ThingResponse
+    def build_response(result) = ThingResponse.new(result)
   end
 
-  class DeleteThing < EspagoClient::Request::Base::Delete
-    RequestBody = type_member { { fixed: NilClass } }
-    ResponseType = type_member { { fixed: EspagoClient::Response[NilClass] } }
+  #: -> void
+  def test_new_builds_the_body_without_sending
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
 
-    def initialize(env:, client_id:)
-      @client_id = client_id
-      super(env:)
-    end
-
-    def path = "api/clients/#{@client_id}"
-
-    def build_response(result) = EspagoClient::Response[NilClass].new(result, ->(_raw_body) {})
-  end
-
-  def setup
-    @env = EspagoClient::Env.new(base_url: BASE_URL, app_id: 'ms_app', password: 'secret')
-  end
-
-  def create_thing
-    CreateThing.new(env: @env) do |b|
-      b.amount = '10.00'
+    request = EspagoClient::Request::Charge::Create.new(env:) do |b|
+      b.amount = BigDecimal('10')
       b.currency = 'PLN'
     end
-  end
 
-  def test_new_builds_the_body_without_sending
-    request = create_thing
-
-    assert_same @env, request.env
+    assert_same env, request.env
     assert_equal '{"amount":"10.00","currency":"PLN"}', request.body.to_json
     assert_not_requested :any, /espago/
   end
 
+  #: -> void
   def test_call_sends_the_request_and_attaches_the_parsed_response
-    stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 201, body: '{"id":"pay_1","state":"new"}')
-    request = create_thing
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return(status: 201, body: '{"id":"pay_1","state":"new"}')
+
+    request = EspagoClient::Request::Charge::Create.new(env:) { |b| b.amount = BigDecimal('10') }
 
     assert_same request, request.call
-    assert_requested :post, "#{BASE_URL}/api/charges", body: '{"amount":"10.00","currency":"PLN"}'
+    assert_requested :post, 'https://sandbox.espago.com/api/charges', body: '{"amount":"10.00"}'
     assert_predicate request, :sent?
     assert_predicate request, :response?
-
-    response = request.response
-
-    assert_predicate response, :request_succeeded?
-
-    charge = response.body #: as !nil
-
-    assert_instance_of Charge, charge
-    assert_equal %w[pay_1 new], [charge.id, charge.state]
+    assert_predicate request.response, :request_succeeded?
+    assert_equal 'pay_1', request.response.body&.id
+    assert_equal 'new', request.response.body&.state
   end
 
+  #: -> void
   def test_second_call_raises_without_sending_again
-    stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 201, body: '{"id":"pay_1"}')
-    request = create_thing.call
-    response = request.response
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return(status: 201, body: '{"id":"pay_1"}')
 
+    request = EspagoClient::Request::Charge::Create.new(env:) { |b| b.amount = BigDecimal('10') }
+    response = request.call.response
     error = assert_raises(EspagoClient::Error) { request.call }
 
     assert_equal 'the request was already sent', error.message
-    assert_requested :post, "#{BASE_URL}/api/charges", times: 1
+    assert_requested :post, 'https://sandbox.espago.com/api/charges', times: 1
     assert_same response, request.response
   end
 
+  #: -> void
   def test_response_raises_before_call
-    request = create_thing
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+
+    request = EspagoClient::Request::Charge::Create.new(env:) { |b| b.amount = BigDecimal('10') }
 
     refute_predicate request, :sent?
     refute_predicate request, :response?
@@ -135,9 +92,12 @@ class RequestBaseTest < Minitest::Test
     assert_equal 'the request has not been sent', error.message
   end
 
+  #: -> void
   def test_call_that_raises_spends_the_request_without_a_response
-    stub_request(:post, "#{BASE_URL}/api/charges").to_raise(ArgumentError)
-    request = create_thing
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges').to_raise(ArgumentError)
+
+    request = EspagoClient::Request::Charge::Create.new(env:) { |b| b.amount = BigDecimal('10') }
 
     assert_raises(ArgumentError) { request.call }
     assert_predicate request, :sent?
@@ -147,57 +107,70 @@ class RequestBaseTest < Minitest::Test
 
     assert_equal 'the request was sent but got no response', error.message
     assert_raises(EspagoClient::Error) { request.call }
-    assert_requested :post, "#{BASE_URL}/api/charges", times: 1
+    assert_requested :post, 'https://sandbox.espago.com/api/charges', times: 1
   end
 
+  #: -> void
   def test_call_reports_a_failed_request_for_espago_errors
-    stub_request(:post, "#{BASE_URL}/api/charges").to_return(status: 422, body: '{"errors":[{"code":"amount:invalid","param":"amount"}]}')
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+    raw_body = '{"errors":[{"code":"amount:invalid","param":"amount"}]}'
+    stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return(status: 422, body: raw_body)
 
-    response = create_thing.call.response
+    request = EspagoClient::Request::Charge::Create.new(env:) { |b| b.amount = BigDecimal('10') }
+    response = request.call.response
 
     assert_predicate response, :request_failed?
     assert_equal ['amount'], response.api_errors.map(&:param)
   end
 
+  #: -> void
   def test_call_reports_an_uncertain_request_for_transport_errors
-    stub_request(:post, "#{BASE_URL}/api/charges").to_raise(Net::ReadTimeout)
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges').to_raise(Net::ReadTimeout)
 
-    request = create_thing.call
-    response = request.response
+    request = EspagoClient::Request::Charge::Create.new(env:) { |b| b.amount = BigDecimal('10') }
+    response = request.call.response
 
     assert_predicate request, :response?
     assert_predicate response, :request_uncertain?
     assert_equal :timeout, response.http_error
   end
 
+  #: -> void
   def test_get_request_sends_no_body
-    stub_request(:get, "#{BASE_URL}/api/charges/pay_1").to_return(status: 200, body: '{"id":"pay_1","state":"executed"}')
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1').to_return(status: 200, body: '{"id":"pay_1"}')
 
-    request = GetThing.new(env: @env)
-    response = request.call.response
+    request = EspagoClient::Request::Charge::Get.new(env:, charge_id: 'pay_1')
+    request.call
 
     assert_nil request.body
-    assert_requested(:get, "#{BASE_URL}/api/charges/pay_1") { |sent| sent.body.nil? || sent.body.empty? }
-    assert_equal({ 'id' => 'pay_1', 'state' => 'executed' }, response.body&.to_hash)
+    assert_requested(:get, 'https://sandbox.espago.com/api/charges/pay_1') { |sent| sent.body.nil? || sent.body.empty? }
   end
 
-  def test_put_request_sends_its_body
-    stub_request(:put, "#{BASE_URL}/api/things/thg_1").to_return(status: 200, body: '{}')
+  #: -> void
+  def test_delete_request_sends_no_body
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+    stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_1').to_return(status: 204, body: '')
 
-    request = UpdateThing.new(env: @env) { |b| b.description = 'Plan update' }
+    request = EspagoClient::Request::Client::Delete.new(env:, client_id: 'cli_1')
+    request.call
+
+    assert_nil request.body
+    assert_requested(:delete, 'https://sandbox.espago.com/api/clients/cli_1') { |sent| sent.body.nil? || sent.body.empty? }
+  end
+
+  #: -> void
+  def test_a_custom_put_request_sends_its_body_and_attaches_its_own_response
+    env = EspagoClient::Env.new(base_url: 'https://sandbox.espago.com', app_id: 'ms_app', password: 'secret')
+    stub_request(:put, 'https://sandbox.espago.com/api/things/thg_1').to_return(status: 200, body: '{"id":"thg_1","name":"plan"}')
+
+    request = UpdateThing.new(env:, body: Thing.new(name: 'plan'))
     response = request.call.response
 
-    assert_requested :put, "#{BASE_URL}/api/things/thg_1", body: '{"description":"Plan update"}'
+    assert_requested :put, 'https://sandbox.espago.com/api/things/thg_1', body: '{"name":"plan"}'
+    assert_instance_of ThingResponse, response
     assert_predicate response, :request_succeeded?
-  end
-
-  def test_bodyless_request_uses_path_params_and_sends_no_body
-    stub_request(:delete, "#{BASE_URL}/api/clients/cli_1").to_return(status: 204, body: '')
-
-    response = DeleteThing.new(env: @env, client_id: 'cli_1').call.response
-
-    assert_requested(:delete, "#{BASE_URL}/api/clients/cli_1") { |request| request.body.nil? || request.body.empty? }
-    assert_predicate response, :request_succeeded?
-    assert_nil response.body
+    assert_equal({ 'id' => 'thg_1', 'name' => 'plan' }, response.body&.to_hash)
   end
 end

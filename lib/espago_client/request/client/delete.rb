@@ -9,14 +9,17 @@ module EspagoClient
         class Response < EspagoClient::Response
           Body = type_member { { fixed: NilClass } }
 
-          #: (Connection::Result result) -> void
-          def initialize(result) = super(result, ->(_raw_body) {})
-
           #: -> bool
           def client_deleted? = request_succeeded?
 
           #: -> bool
           def client_not_found? = not_found?
+
+          private
+
+          # @override
+          #: (String _raw_body) -> nil
+          def parse_body(_raw_body) = nil
         end
 
         RequestBody = type_member { { fixed: NilClass } }
